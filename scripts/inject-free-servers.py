@@ -1,4 +1,5 @@
 from pathlib import Path
+import re
 import shutil
 
 helper_source = Path("app/src/main/java/kittoku/osc/server/FreeServerPicker.kt")
@@ -27,3 +28,21 @@ assert anchor in text, "Home menu closing tag not found"
 if "free_servers" not in text:
     text = text.replace(anchor, '    <item\n        android:id="@+id/free_servers"\n        android:title="Free SSTP Servers" />\n\n' + anchor, 1)
 menu.write_text(text)
+
+# Android 14+ requires a declared subtype for specialUse foreground services.
+manifest = Path("engine/app/src/main/AndroidManifest.xml")
+text = manifest.read_text()
+service_pattern = re.compile(
+    r'(<service\b(?=[^>]*android:name="\.service\.SstpVpnService")[^>]*>)(.*?)(</service>)',
+    re.DOTALL
+)
+match = service_pattern.search(text)
+assert match, "SstpVpnService manifest declaration not found"
+if "android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" not in match.group(2):
+    property_line = (
+        '\n            <property '
+        'android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" '
+        'android:value="SSTP VPN tunnel for user-requested secure network connectivity" />'
+    )
+    text = text[:match.start(2)] + property_line + text[match.start(2):]
+manifest.write_text(text)
