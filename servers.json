@@ -1,0 +1,396 @@
+{
+  "source": "https://www.vpngate.net/en/",
+  "updated_utc": "2026-12-16T22:14:04.874444+00:00",
+  "servers": [
+    {
+      "host": "public-vpn-142.opengw.net",
+      "port": 443,
+      "country": "Japan"
+    },
+    {
+      "host": "public-vpn-194.opengw.net",
+      "port": 443,
+      "country": "Japan"
+    },
+    {
+      "host": "public-vpn-252.opengw.net",
+      "port": 443,
+      "country": "Japan"
+    },
+    {
+      "host": "public-vpn-222.opengw.net",
+      "port": 443,
+      "country": "Japan"
+    },
+    {
+      "host": "public-vpn-155.opengw.net",
+      "port": 443,
+      "country": "Japan"
+    },
+    {
+      "host": "public-vpn-49.opengw.net",
+      "port": 443,
+      "country": "Japan"
+    },
+    {
+      "host": "public-vpn-48.opengw.net",
+      "port": 443,
+      "country": "Japan"
+    },
+    {
+      "host": "public-vpn-68.opengw.net",
+      "port": 443,
+      "country": "Japan"
+    },
+    {
+      "host": "public-vpn-135.opengw.net",
+      "port": 443,
+      "country": "Japan"
+    },
+    {
+      "host": "vpn603234016.opengw.net",
+      "port": 443,
+      "country": "Japan"
+    },
+    {
+      "host": "vpn367701259.opengw.net",
+      "port": 443,
+      "country": "Japan"
+    },
+    {
+      "host": "public-vpn-100.opengw.net",
+      "port": 443,
+      "country": "Japan"
+    },
+    {
+      "host": "vpn344602886.opengw.net",
+      "port": 443,
+      "country": "Japan"
+    },
+    {
+      "host": "vpn581884957.opengw.net",
+      "port": 443,
+      "country": "Korea Republic of"
+    },
+    {
+      "host": "vpn122709402.opengw.net",
+      "port": 443,
+      "country": "Korea Republic of"
+    },
+    {
+      "host": "vpn768409895.opengw.net",
+      "port": 443,
+      "country": "Korea Republic of"
+    },
+    {
+      "host": "opengw.opengw.net",
+      "port": 443,
+      "country": "Romania"
+    },
+    {
+      "host": "laud.opengw.net",
+      "port": 443,
+      "country": "Japan"
+    },
+    {
+      "host": "vpn485836114.opengw.net",
+      "port": 443,
+      "country": "Russian Federation"
+    },
+    {
+      "host": "public-vpn-192.opengw.net",
+      "port": 443,
+      "country": "Japan"
+    },
+    {
+      "host": "public-vpn-241.opengw.net",
+      "port": 443,
+      "country": "Japan"
+    },
+    {
+      "host": "vpn810318235.opengw.net",
+      "port": 443,
+      "country": "Japan"
+    },
+    {
+      "host": "public-vpn-74.opengw.net",
+      "port": 443,
+      "country": "Japan"
+    },
+    {
+      "host": "vpn774748764.opengw.net",
+      "port": 443,
+      "country": "Russian Federation"
+    },
+    {
+      "host": "vpn245744006.opengw.net",
+      "port": 443,
+      "country": "Japan"
+    },
+    {
+      "host": "vpn460606822.opengw.net",
+      "port": 443,
+      "country": "Korea Republic of"
+    },
+    {
+      "host": "vpn138569675.opengw.net",
+      "port": 443,
+      "country": "Korea Republic of"
+    },
+    {
+      "host": "vpn814872525.opengw.net",
+      "port": 443,
+      "country": "Russian Federation"
+    },
+    {
+      "host": "vpn802423284.opengw.net",
+      "port": 443,
+      "country": "Japan"
+    },
+    {
+      "host": "vpn544980346.opengw.net",
+      "port": 443,
+      "country": "Japan"
+    },
+    {
+      "host": "vpn390470085.opengw.net",
+      "port": 443,
+      "country": "Korea Republic of"
+    },
+    {
+      "host": "vpn324227079.opengw.net",
+      "port": 443,
+      "country": "Korea Republic of"
+    },
+    {
+      "host": "vpn713264157.opengw.net",
+      "port": 443,
+      "country": "Taiwan"
+    },
+    {
+      "host": "vpn844508033.opengw.net",
+      "port": 443,
+      "country": "Japan"
+    },
+    {
+      "host": "vpn104137653.opengw.net",
+      "port": 443,
+      "country": "Russian Federation"
+    },
+    {
+      "host": "vpn617101521.opengw.net",
+      "port": 443,
+      "country": "Japan"
+    },
+    {
+      "host": "vpn435394266.opengw.net",
+      "port": 443,
+      "country": "Japan"
+    },
+    {
+      "host": "vpn186450330.opengw.net",
+      "port": 443,
+      "country": "Korea Republic of"
+    },
+    {
+      "host": "vpn851361838.opengw.net",
+      "port": 443,
+      "country": "Japan"
+    },
+    {
+      "host": "vpn268458675.opengw.net",
+      "port": 443,
+      "country": "Russian Federation"
+    },
+    {
+      "host": "vpn463146607.opengw.net",
+      "port": 443,
+      "country": "Japan"
+    },
+    {
+      "host": "vpn662646768.opengw.net",
+      "port": 443,
+      "country": "Korea Republic of"
+    },
+    {
+      "host": "vpn545599561.opengw.net",
+      "port": 443,
+      "country": "Korea Republic of"
+    },
+    {
+      "host": "vpn289890087.opengw.net",
+      "port": 443,
+      "country": "Korea Republic of"
+    },
+    {
+      "host": "vpn398540356.opengw.net",
+      "port": 443,
+      "country": "Korea Republic of"
+    },
+    {
+      "host": "vpn328997474.opengw.net",
+      "port": 443,
+      "country": "Korea Republic of"
+    },
+    {
+      "host": "vpn843436006.opengw.net",
+      "port": 443,
+      "country": "Korea Republic of"
+    },
+    {
+      "host": "vpn143980611.opengw.net",
+      "port": 443,
+      "country": "Korea Republic of"
+    },
+    {
+      "host": "vpn225026703.opengw.net",
+      "port": 443,
+      "country": "Korea Republic of"
+    },
+    {
+      "host": "vpn882557723.opengw.net",
+      "port": 443,
+      "country": "Korea Republic of"
+    },
+    {
+      "host": "vpn385346327.opengw.net",
+      "port": 443,
+      "country": "Korea Republic of"
+    },
+    {
+      "host": "vpn714838600.opengw.net",
+      "port": 443,
+      "country": "Japan"
+    },
+    {
+      "host": "vpn786486028.opengw.net",
+      "port": 443,
+      "country": "Russian Federation"
+    },
+    {
+      "host": "vpn121045718.opengw.net",
+      "port": 443,
+      "country": "Korea Republic of"
+    },
+    {
+      "host": "vpn226597824.opengw.net",
+      "port": 443,
+      "country": "Korea Republic of"
+    },
+    {
+      "host": "vpn605774825.opengw.net",
+      "port": 443,
+      "country": "Russian Federation"
+    },
+    {
+      "host": "vpn600421903.opengw.net",
+      "port": 443,
+      "country": "Russian Federation"
+    },
+    {
+      "host": "vpn640304372.opengw.net",
+      "port": 443,
+      "country": "Russian Federation"
+    },
+    {
+      "host": "vpn944747092.opengw.net",
+      "port": 443,
+      "country": "Ukraine"
+    },
+    {
+      "host": "vpn135926891.opengw.net",
+      "port": 443,
+      "country": "Russian Federation"
+    },
+    {
+      "host": "vpn393849744.opengw.net",
+      "port": 443,
+      "country": "Japan"
+    },
+    {
+      "host": "vpn205792259.opengw.net",
+      "port": 443,
+      "country": "Japan"
+    },
+    {
+      "host": "vpn780850191.opengw.net",
+      "port": 443,
+      "country": "Japan"
+    },
+    {
+      "host": "vpn119643435.opengw.net",
+      "port": 443,
+      "country": "Japan"
+    },
+    {
+      "host": "vpn499585881.opengw.net",
+      "port": 443,
+      "country": "Croatia (LOCAL Name: Hrvatska)"
+    },
+    {
+      "host": "vpn572003415.opengw.net",
+      "port": 443,
+      "country": "Korea Republic of"
+    },
+    {
+      "host": "vpn588971935.opengw.net",
+      "port": 443,
+      "country": "Japan"
+    },
+    {
+      "host": "vpn754081396.opengw.net",
+      "port": 443,
+      "country": "Korea Republic of"
+    },
+    {
+      "host": "vpn405907076.opengw.net",
+      "port": 443,
+      "country": "Korea Republic of"
+    },
+    {
+      "host": "vpn340715834.opengw.net",
+      "port": 443,
+      "country": "Japan"
+    },
+    {
+      "host": "vpn962496160.opengw.net",
+      "port": 443,
+      "country": "Croatia (LOCAL Name: Hrvatska)"
+    },
+    {
+      "host": "vpn193250002.opengw.net",
+      "port": 443,
+      "country": "Croatia (LOCAL Name: Hrvatska)"
+    },
+    {
+      "host": "vpn344685663.opengw.net",
+      "port": 443,
+      "country": "Japan"
+    },
+    {
+      "host": "vpn795461952.opengw.net",
+      "port": 443,
+      "country": "Korea Republic of"
+    },
+    {
+      "host": "vpn118469396.opengw.net",
+      "port": 443,
+      "country": "Croatia (LOCAL Name: Hrvatska)"
+    },
+    {
+      "host": "vpn200072040.opengw.net",
+      "port": 443,
+      "country": "Japan"
+    },
+    {
+      "host": "vpn265277249.opengw.net",
+      "port": 443,
+      "country": "Croatia (LOCAL Name: Hrvatska)"
+    },
+    {
+      "host": "vpn457795651.opengw.net",
+      "port": 443,
+      "country": "Croatia (LOCAL Name: Hrvatska)"
+    }
+  ]
+}
