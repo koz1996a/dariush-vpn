@@ -25,7 +25,7 @@ jobs:
         run: |
           git clone --depth 1 https://github.com/kittoku/Open-SSTP-Client.git engine
           cp engine/LICENSE THIRD_PARTY_LICENSES-Open-SSTP-Client.txt
-          sed -i 's/<string name="app_name">Open SSTP Client<\\/string>/<string name="app_name">Dariush VPN<\\/string>/' engine/app/src/main/res/values/strings.xml
+          sed -i 's|<string name="app_name">Open SSTP Client</string>|<string name="app_name">Dariush VPN</string>|' engine/app/src/main/res/values/strings.xml
           sed -i 's/applicationId "kittoku.osc"/applicationId "com.dariush.vpn"/' engine/app/build.gradle
           sed -i 's/#FF00796B/#FF171717/g; s/#00BFA5/#FFD18A/g; s/#FFE64A19/#FFD18A/g' engine/app/src/main/res/values/colors.xml
 
