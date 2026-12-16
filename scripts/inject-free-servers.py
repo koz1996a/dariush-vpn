@@ -1,4 +1,10 @@
 from pathlib import Path
+import shutil
+
+helper_source = Path("app/src/main/java/kittoku/osc/server/FreeServerPicker.kt")
+helper_target = Path("engine/app/src/main/java/kittoku/osc/server/FreeServerPicker.kt")
+helper_target.parent.mkdir(parents=True, exist_ok=True)
+shutil.copyfile(helper_source, helper_target)
 
 main = Path("engine/app/src/main/java/kittoku/osc/activity/MainActivity.kt")
 text = main.read_text()
