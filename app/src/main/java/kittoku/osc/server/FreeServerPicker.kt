@@ -9,12 +9,24 @@ import java.net.HttpURLConnection
 import java.net.InetSocketAddress
 import java.net.Socket
 import java.net.URL
+import javax.net.ssl.SSLSocket
+import javax.net.ssl.SNIHostName
 import java.util.Locale
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 
 internal object FreeServerPicker {
     private const val FAV = "DARIUSH_SSTP_FAVORITES"
+    private val SNI_HOSTS = listOf(
+        "hcaptcha.com",
+        "www.sciencedirect.com",
+        "auth.vercel.com",
+        "chess.com",
+        "unpkg.com",
+        "static.cloudflareinsights.com",
+        "www.speedtest.net"
+    )
+    private data class SniResult(val server:Server,val sni:String,val ms:Int)
     private data class Server(val country:String,val host:String,val port:Int,val ping:Int?=null) {
         val key get() = "$host:$port"
         val label get() = "$country • $host:$port • ${ping?.let { "$it ms" } ?: "—"}"
@@ -63,11 +75,12 @@ internal object FreeServerPicker {
 
     private fun actions(a:Activity,p:SharedPreferences,list:List<Server>,done:()->Unit) {
         AlertDialog.Builder(a).setTitle("سرورهای سالم: ${list.size}")
-            .setItems(arrayOf("انتخاب از فهرست آزمایش‌شده","اتصال با سریع‌ترین سرور","علاقه‌مندی‌ها")) { _,n ->
+            .setItems(arrayOf("انتخاب از فهرست آزمایش‌شده","اتصال با سریع‌ترین سرور","علاقه‌مندی‌ها","تست چندگانه SNI")) { _,n ->
                 when(n) {
                     0 -> listDialog(a,p,list,done)
                     1 -> apply(a,p,list.first(),done)
                     2 -> showFavorites(a,p,done)
+                    3 -> runSniTests(a,list)
                 }
             }.setNegativeButton("بستن",null).show()
     }
@@ -88,6 +101,45 @@ internal object FreeServerPicker {
                 Toast.makeText(a,"فهرست علاقه‌مندی‌ها به‌روزرسانی شد.",Toast.LENGTH_SHORT).show()
                 listDialog(a,p,list,done)
             }.setNegativeButton("بستن",null).show()
+    }
+
+    private fun runSniTests(a:Activity,servers:List<Server>) {
+        Toast.makeText(a,"در حال آزمایش ۷ دامنه SNI روی سرورها…",Toast.LENGTH_LONG).show()
+        Thread {
+            val pool=Executors.newFixedThreadPool(16)
+            val results=try {
+                servers.flatMap { server ->
+                    SNI_HOSTS.map { sni -> pool.submit<SniResult?> {
+                        val started=System.nanoTime()
+                        try {
+                            val socket=javax.net.ssl.SSLSocketFactory.getDefault().createSocket() as SSLSocket
+                            socket.use {
+                                it.connect(InetSocketAddress(server.host,server.port),2500)
+                                val params=it.sslParameters
+                                params.serverNames=listOf(SNIHostName(sni))
+                                it.sslParameters=params
+                                it.soTimeout=3000
+                                it.startHandshake()
+                            }
+                            SniResult(server,sni,TimeUnit.NANOSECONDS.toMillis(System.nanoTime()-started).toInt().coerceAtLeast(1))
+                        } catch(_:Exception) { null }
+                    }}
+                }.mapNotNull { runCatching { it.get(5,TimeUnit.SECONDS) }.getOrNull() }
+                    .sortedBy { it.ms }
+            } finally { pool.shutdownNow() }
+            a.runOnUiThread {
+                if(a.isFinishing)return@runOnUiThread
+                val message=if(results.isEmpty()) {
+                    "هیچ ترکیب سرور/SNI موفق به TLS Handshake نشد. این نتیجه به معنی خراب‌بودن قطعی سرورها نیست."
+                } else results.take(40).joinToString("\\n") {
+                    "${it.server.host}: ${it.sni} — ${it.ms} ms"
+                }
+                AlertDialog.Builder(a).setTitle("نتایج SNI: ${results.size} موفق از ${servers.size*SNI_HOSTS.size}")
+                    .setMessage(message)
+                    .setPositiveButton("باشه",null)
+                    .show()
+            }
+        }.start()
     }
 
     private fun apply(a:Activity,p:SharedPreferences,s:Server,done:()->Unit) {
