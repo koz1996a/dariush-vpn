@@ -17,20 +17,20 @@ with urllib.request.urlopen(REQ, timeout=30) as response:
 
 def clean(value):
     value = re.sub(r"<[^>]*>", " ", value)
-    return re.sub(r"\\s+", " ", unescape(value)).strip()
+    return re.sub(r"\s+", " ", unescape(value)).strip()
 
 servers = {}
-for row in re.findall(r"<tr\\b[^>]*>(.*?)</tr>", html, re.I | re.S):
-    if not re.search(r"SSTP\\s*Hostname", row, re.I):
+for row in re.findall(r"<tr\b[^>]*>(.*?)</tr>", html, re.I | re.S):
+    if not re.search(r"SSTP\s*Hostname", row, re.I):
         continue
-    match = re.search(r"([a-z0-9](?:[a-z0-9.-]*[a-z0-9])?\\.opengw\\.net)(?::(\\d{1,5}))?", row, re.I)
+    match = re.search(r"([a-z0-9](?:[a-z0-9.-]*[a-z0-9])?\.opengw\.net)(?::(\d{1,5}))?", row, re.I)
     if not match:
         continue
     host = match.group(1).lower()
     port = int(match.group(2) or 443)
     if not 1 <= port <= 65535:
         continue
-    cells = re.findall(r"<td\\b[^>]*>(.*?)</td>", row, re.I | re.S)
+    cells = re.findall(r"<td\b[^>]*>(.*?)</td>", row, re.I | re.S)
     country = clean(cells[0])[:50] if cells else "Unknown"
     servers[f"{host}:{port}"] = {"host": host, "port": port, "country": country}
 
@@ -43,5 +43,5 @@ payload = {
     "updated_utc": __import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat(),
     "servers": list(servers.values())[:300],
 }
-Path("servers.json").write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+Path("servers.json").write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 print(f"Wrote {len(payload['servers'])} SSTP servers")
