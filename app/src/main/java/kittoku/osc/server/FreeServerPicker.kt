@@ -68,10 +68,10 @@ internal object FreeServerPicker {
             connection.disconnect()
         }
 
-        val rowRegex = Regex("""<tr\\b[^>]*>(.*?)</tr>""", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
-        val cellRegex = Regex("""<td\\b[^>]*>(.*?)</td>""", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
+        val rowRegex = Regex("""<tr\b[^>]*>(.*?)</tr>""", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
+        val cellRegex = Regex("""<td\b[^>]*>(.*?)</td>""", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
         val tagRegex = Regex("<[^>]+>")
-        val hostRegex = Regex("""^([A-Za-z0-9.-]+)(?::(\\d{1,5}))?$""")
+        val hostRegex = Regex("""^([A-Za-z0-9.-]+)(?::(\d{1,5}))?$""")
 
         return rowRegex.findAll(html).mapNotNull { row ->
             val cells = cellRegex.findAll(row.groupValues[1]).map { match ->
@@ -86,7 +86,7 @@ internal object FreeServerPicker {
 
             val port = match.groupValues[2].takeIf { it.isNotBlank() }?.toIntOrNull() ?: 443
             if (port !in 1..65535) return@mapNotNull null
-            val ping = Regex("""(\\d+)\\s*ms""", RegexOption.IGNORE_CASE)
+            val ping = Regex("""(\d+)\s*ms""", RegexOption.IGNORE_CASE)
                 .find(cells[4])?.groupValues?.get(1)?.toIntOrNull()
 
             Server(country, host, port, ping)
