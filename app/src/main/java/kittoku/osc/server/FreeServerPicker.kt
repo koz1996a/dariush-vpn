@@ -46,10 +46,17 @@ internal object FreeServerPicker {
                     "${it.country}  •  ${it.host}:${it.port}  •  $ping"
                 }.toTypedArray()
 
+                Toast.makeText(
+                    activity,
+                    "هشدار: سرورهای عمومی ممکن است ناپایدار باشند؛ برای اطلاعات حساس استفاده نکنید.",
+                    Toast.LENGTH_LONG
+                ).show()
+
+                // Use a plain item list. Combining setMessage() with a choice list can
+                // cause the message panel to occupy the dialog content on some devices.
                 AlertDialog.Builder(activity)
-                    .setTitle("سرورهای رایگان SSTP (${servers.size})")
-                    .setMessage("سرورها از منبع عمومی دریافت شده‌اند و ممکن است ناپایدار باشند. برای اطلاعات حساس از سرور ناشناس استفاده نکنید.")
-                    .setSingleChoiceItems(labels, -1) { dialog, which ->
+                    .setTitle("انتخاب سرور رایگان SSTP (${servers.size})")
+                    .setItems(labels) { dialog, which ->
                         val server = servers[which]
                         prefs.edit()
                             .putString(OscPrefKey.HOME_HOSTNAME.name, server.host)
@@ -58,7 +65,7 @@ internal object FreeServerPicker {
                             .putString(OscPrefKey.HOME_PASSWORD.name, "vpn")
                             .apply()
                         onApplied()
-                        Toast.makeText(activity, "سرور انتخاب شد؛ برای اتصال، کلید اتصال را بزنید.", Toast.LENGTH_LONG).show()
+                        Toast.makeText(activity, "سرور ${server.host} انتخاب شد؛ برای اتصال، کلید اتصال را بزنید.", Toast.LENGTH_LONG).show()
                         dialog.dismiss()
                     }
                     .setNegativeButton("بستن", null)
