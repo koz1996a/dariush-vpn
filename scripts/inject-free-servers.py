@@ -1,6 +1,6 @@
 from pathlib import Path
 
-main = Path("app/src/main/java/kittoku/osc/activity/MainActivity.kt")
+main = Path("engine/app/src/main/java/kittoku/osc/activity/MainActivity.kt")
 text = main.read_text()
 anchor = "import kittoku.osc.preference.OscPrefKey\n"
 assert anchor in text, "MainActivity import anchor not found"
@@ -14,7 +14,7 @@ if "R.id.free_servers ->" not in text:
     text = text.replace(anchor, replacement, 1)
 main.write_text(text)
 
-menu = Path("app/src/main/res/menu/home_menu.xml")
+menu = Path("engine/app/src/main/res/menu/home_menu.xml")
 text = menu.read_text()
 anchor = "</menu>"
 assert anchor in text, "Home menu closing tag not found"
