@@ -59,9 +59,17 @@ internal object FreeServerPicker {
         "auth.vercel.com"
     )
     private data class SniResult(val server:Server,val sni:String,val ms:Int)
-    private data class Server(val country:String,val host:String,val port:Int,val ping:Int?=null) {
+    private data class Server(
+        val country:String,
+        val host:String,
+        val port:Int,
+        val ping:Int?=null,
+        val throughputMbps:Double?=null,
+        val sessions:Int?=null,
+        val sourcePing:Int?=null
+    ) {
         val key get() = "$host:$port"
-        val label get() = "$country • $host:$port • ${ping?.let { "$it ms" } ?: "—"}"
+        val label get() = "$country • $host:$port • ${throughputMbps?.let { "${"%.1f".format(Locale.US,it)} Mbps" } ?: "سرعت نامشخص"} • ${sessions?.let { "$it کاربر" } ?: "کاربر نامشخص"} • TCP ${ping?.let { "$it ms" } ?: "—"}"
     }
 
     fun show(a:Activity,p:SharedPreferences,done:()->Unit) {
@@ -242,7 +250,10 @@ internal object FreeServerPicker {
                     s.copy(ping=TimeUnit.NANOSECONDS.toMillis(System.nanoTime()-start).toInt().coerceAtLeast(1))
                 } catch(_:Exception) { null }
             }}.mapNotNull { runCatching{it.get(3,TimeUnit.SECONDS)}.getOrNull() }
-                .sortedBy{it.ping ?: Int.MAX_VALUE}
+                // Provider throughput is a ranking hint; TCP connect time is not a speed test.
+                .sortedWith(compareByDescending<Server> { it.throughputMbps ?: -1.0 }
+                    .thenBy { it.sessions ?: Int.MAX_VALUE }
+                    .thenBy { it.ping ?: Int.MAX_VALUE })
         } finally { pool.shutdownNow() }
     }
 
@@ -275,7 +286,12 @@ internal object FreeServerPicker {
                     val host = item.optString("host").trim()
                     val port = item.optInt("port", 443)
                     if (host.isBlank() || !host.endsWith(".opengw.net") || port !in 1..65535) null
-                    else Server(item.optString("country", "نامشخص"), host, port)
+                    else Server(
+                        item.optString("country", "نامشخص"), host, port,
+                        throughputMbps = item.optDouble("throughputMbps", 0.0).takeIf { it > 0.0 },
+                        sessions = item.optInt("sessions", -1).takeIf { it >= 0 },
+                        sourcePing = item.optInt("sourcePingMs", -1).takeIf { it >= 0 }
+                    )
                 }.distinctBy { it.key }.take(100)
                 if (hosted.isNotEmpty()) return hosted
                 errors.add("${URL(hostedUrl).host}: فهرست میزبانی‌شده خالی است")
@@ -315,7 +331,10 @@ internal object FreeServerPicker {
                 val port=match.groupValues[2].toIntOrNull() ?: 443
                 if(port !in 1..65535)return@mapNotNull null
                 val country=cells.findAll(raw).map{clean(it.groupValues[1])}.firstOrNull{it.length in 2..40 && it.none(Char::isDigit)} ?: "نامشخص"
-                Server(country,match.groupValues[1],port)
+                val throughput=Regex("""([\d,.]+)\s*Mbps""",RegexOption.IGNORE_CASE).find(raw)?.groupValues?.get(1)?.replace(",","")?.toDoubleOrNull()
+                val sessions=Regex("""([\d,]+)\s*sessions""",RegexOption.IGNORE_CASE).find(raw)?.groupValues?.get(1)?.replace(",","")?.toIntOrNull()
+                val sourcePing=Regex("""Ping:\s*(\d+)\s*ms""",RegexOption.IGNORE_CASE).find(raw)?.groupValues?.get(1)?.toIntOrNull()
+                Server(country,match.groupValues[1],port,throughputMbps=throughput,sessions=sessions,sourcePing=sourcePing)
             }.toList()
             val fallback=if(gate || parsed.isNotEmpty()) emptyList() else hostRe.findAll(html).mapNotNull{
                 val port=it.groupValues[2].toIntOrNull()?:443
