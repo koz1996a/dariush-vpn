@@ -137,7 +137,13 @@ internal object FreeServerPicker {
             }
             val rawCells = cellRegex.findAll(rawRow).map { it.groupValues[1] }.toList()
             val cells = rawCells.map(::clean)
-            val candidates = hostRegex.findAll(rawRow).map { match ->
+            // VPN Gate rows list a general DDNS hostname before the SSTP column.
+            // Read only the explicit "SSTP Hostname" cell so we keep its actual TCP port.
+            val hostSource = if (vpnGateSource) {
+                val marker = Regex("SSTP\\s*Hostname", RegexOption.IGNORE_CASE).find(rawRow)
+                marker?.let { rawRow.substring(it.range.last + 1) }.orEmpty()
+            } else rawRow
+            val candidates = hostRegex.findAll(hostSource).map { match ->
                 match.groupValues[1] to (match.groupValues[2].toIntOrNull() ?: 443)
             }.toList()
             val valid = candidates.firstOrNull { (host, port) ->
