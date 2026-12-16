@@ -91,10 +91,10 @@ internal object FreeServerPicker {
         }
 
         if (html.length < 100) throw IllegalStateException("پاسخ سایت خالی یا ناقص است.")
-        val rowRegex = Regex("""<tr\\b[^>]*>(.*?)</tr>""", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
-        val cellRegex = Regex("""<td\\b[^>]*>(.*?)</td>""", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
+        val rowRegex = Regex("""<tr\b[^>]*>(.*?)</tr>""", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
+        val cellRegex = Regex("""<td\b[^>]*>(.*?)</td>""", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
         val tagRegex = Regex("<[^>]+>")
-        val hostRegex = Regex("""(?i)(?:https?://)?([a-z0-9](?:[a-z0-9.-]*[a-z0-9])?\\.[a-z]{2,})(?::(\\d{1,5}))?""")
+        val hostRegex = Regex("""(?i)(?:https?://)?([a-z0-9](?:[a-z0-9.-]*[a-z0-9])?\.[a-z]{2,})(?::(\d{1,5}))?""")
         val entityRegex = Regex("&(#x?[0-9a-f]+|[a-z]+);", RegexOption.IGNORE_CASE)
 
         fun clean(value: String): String = entityRegex.replace(
@@ -137,7 +137,7 @@ internal object FreeServerPicker {
                     }
             } ?: return@mapNotNull null
 
-            val ping = Regex("""(\\d{1,5})\\s*ms""", RegexOption.IGNORE_CASE)
+            val ping = Regex("""(\d{1,5})\s*ms""", RegexOption.IGNORE_CASE)
                 .find(cells.joinToString(" "))?.groupValues?.get(1)?.toIntOrNull()
             val country = cells.firstOrNull { it.length in 2..40 && it.none(Char::isDigit) }
                 ?.takeIf { it.isNotBlank() } ?: "نامشخص"
