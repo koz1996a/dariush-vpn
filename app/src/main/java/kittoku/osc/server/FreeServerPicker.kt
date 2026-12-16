@@ -80,7 +80,7 @@ internal object FreeServerPicker {
                     0 -> listDialog(a,p,list,done)
                     1 -> apply(a,p,list.first(),done)
                     2 -> showFavorites(a,p,done)
-                    3 -> runSniTests(a,list)
+                    3 -> runSniTests(a,p,list)
                 }
             }.setNegativeButton("بستن",null).show()
     }
@@ -103,7 +103,12 @@ internal object FreeServerPicker {
             }.setNegativeButton("بستن",null).show()
     }
 
-    private fun runSniTests(a:Activity,servers:List<Server>) {
+    private fun runSniTests(a:Activity,p:SharedPreferences,servers:List<Server>) {
+        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.N) {
+            AlertDialog.Builder(a).setMessage("اعمال SNI سفارشی به Android 7 یا بالاتر نیاز دارد.")
+                .setPositiveButton("باشه",null).show()
+            return
+        }
         Toast.makeText(a,"در حال آزمایش ۷ دامنه SNI روی سرورها…",Toast.LENGTH_LONG).show()
         Thread {
             val pool=Executors.newFixedThreadPool(16)
@@ -129,17 +134,38 @@ internal object FreeServerPicker {
             } finally { pool.shutdownNow() }
             a.runOnUiThread {
                 if(a.isFinishing)return@runOnUiThread
-                val message=if(results.isEmpty()) {
-                    "هیچ ترکیب سرور/SNI موفق به TLS Handshake نشد. این نتیجه به معنی خراب‌بودن قطعی سرورها نیست."
-                } else results.take(40).joinToString("\\n") {
-                    "${it.server.host}: ${it.sni} — ${it.ms} ms"
+                if(results.isEmpty()) {
+                    AlertDialog.Builder(a).setTitle("نتایج SNI: ناموفق")
+                        .setMessage("هیچ ترکیب سرور/SNI موفق به TLS Handshake نشد. این نتیجه به معنی خراب‌بودن قطعی سرورها نیست.")
+                        .setPositiveButton("باشه",null).show()
+                    return@runOnUiThread
                 }
-                AlertDialog.Builder(a).setTitle("نتایج SNI: ${results.size} موفق از ${servers.size*SNI_HOSTS.size}")
-                    .setMessage(message)
-                    .setPositiveButton("باشه",null)
+                val top=results.take(40)
+                val labels=top.mapIndexed { index, item ->
+                    "${if(index==0) "★ " else ""}${item.server.host}  |  ${item.sni}  |  ${item.ms} ms"
+                }.toTypedArray()
+                AlertDialog.Builder(a).setTitle("ترکیب‌های موفق SNI: ${results.size}")
+                    .setItems(labels) { _,which -> applySni(a,p,top[which]) }
+                    .setPositiveButton("اتصال با سریع‌ترین ترکیب") { _,_ -> applySni(a,p,top.first()) }
+                    .setNegativeButton("بستن",null)
                     .show()
             }
         }.start()
+    }
+
+    private fun applySni(a:Activity,p:SharedPreferences,result:SniResult) {
+        p.edit()
+            .putString("HOME_HOSTNAME",result.server.host)
+            .putString("SSL_PORT",result.server.port.toString())
+            .putString("HOME_USERNAME","vpn")
+            .putString("HOME_PASSWORD","vpn")
+            .putBoolean("SSL_DO_USE_CUSTOM_SNI",true)
+            .putString("SSL_CUSTOM_SNI",result.sni)
+            .putBoolean("RECONNECTION_ENABLED",true)
+            .putString("RECONNECTION_COUNT","5")
+            .putString("RECONNECTION_INTERVAL","10")
+            .apply()
+        Toast.makeText(a,"ترکیب انتخاب شد: ${result.sni} روی ${result.server.host}. اکنون اتصال را شروع کن.",Toast.LENGTH_LONG).show()
     }
 
     private fun apply(a:Activity,p:SharedPreferences,s:Server,done:()->Unit) {
