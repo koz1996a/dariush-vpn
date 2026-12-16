@@ -32,7 +32,17 @@ for row in re.findall(r"<tr\b[^>]*>(.*?)</tr>", html, re.I | re.S):
         continue
     cells = re.findall(r"<td\b[^>]*>(.*?)</td>", row, re.I | re.S)
     country = clean(cells[0])[:50] if cells else "Unknown"
-    servers[f"{host}:{port}"] = {"host": host, "port": port, "country": country}
+    throughput_match = re.search(r"([\d,.]+)\s*Mbps", row, re.I)
+    sessions_match = re.search(r"([\d,]+)\s*sessions", row, re.I)
+    ping_match = re.search(r"Ping:\s*(\d+)\s*ms", row, re.I)
+    item = {"host": host, "port": port, "country": country}
+    if throughput_match:
+        item["throughputMbps"] = float(throughput_match.group(1).replace(",", ""))
+    if sessions_match:
+        item["sessions"] = int(sessions_match.group(1).replace(",", ""))
+    if ping_match:
+        item["sourcePingMs"] = int(ping_match.group(1))
+    servers[f"{host}:{port}"] = item
 
 if not servers:
     print("No SSTP hosts parsed from VPN Gate page", file=sys.stderr)
