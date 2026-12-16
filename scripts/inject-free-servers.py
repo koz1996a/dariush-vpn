@@ -20,10 +20,34 @@ replacement = anchor + "            R.id.free_servers -> {\n                Free
 if "R.id.free_servers ->" not in text:
     text = text.replace(anchor, replacement, 1)
 # Capture the next fatal exception and show it on the next app launch.
-activity_anchor = "        super.onCreate(savedInstanceState)\\n"
+activity_anchor = "        super.onCreate(savedInstanceState)\n"
 assert activity_anchor in text, "MainActivity onCreate anchor not found"
 if "dariush_last_crash.txt" not in text:
-    text = text.replace(activity_anchor, "        super.onCreate(savedInstanceState)\n\n        // Persist fatal runtime exceptions so the next launch can show an actionable report.\n        val crashFile = java.io.File(filesDir, \"dariush_last_crash.txt\")\n        val previousHandler = Thread.getDefaultUncaughtExceptionHandler()\n        Thread.setDefaultUncaughtExceptionHandler { thread, error ->\n            runCatching { crashFile.writeText(android.util.Log.getStackTraceString(error)) }\n            previousHandler?.uncaughtException(thread, error)\n        }\n        if (crashFile.exists()) {\n            val report = runCatching { crashFile.readText() }.getOrDefault(\"Crash report could not be read.\")\n            AlertDialog.Builder(this)\n                .setTitle(\"Dariush VPN crash report\")\n                .setMessage(report.take(10000))\n                .setPositiveButton(\"Copy report\") { _, _ ->\n                    val clipboard = getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager\n                    clipboard.setPrimaryClip(android.content.ClipData.newPlainText(\"Dariush VPN crash\", report))\n                    Toast.makeText(this, \"Crash report copied. Paste it into ChatGPT.\", Toast.LENGTH_LONG).show()\n                }\n                .setNegativeButton(\"Close\", null)\n                .setNeutralButton(\"Clear\") { _, _ -> crashFile.delete() }\n                .show()\n        }\n".replace(/\\n/g, "\n"), 1)
+    crash_capture = '''        super.onCreate(savedInstanceState)
+
+        // Persist fatal runtime exceptions so the next launch can show an actionable report.
+        val crashFile = java.io.File(filesDir, "dariush_last_crash.txt")
+        val previousHandler = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { thread, error ->
+            runCatching { crashFile.writeText(android.util.Log.getStackTraceString(error)) }
+            previousHandler?.uncaughtException(thread, error)
+        }
+        if (crashFile.exists()) {
+            val report = runCatching { crashFile.readText() }.getOrDefault("Crash report could not be read.")
+            AlertDialog.Builder(this)
+                .setTitle("Dariush VPN crash report")
+                .setMessage(report.take(10000))
+                .setPositiveButton("Copy report") { _, _ ->
+                    val clipboard = getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                    clipboard.setPrimaryClip(android.content.ClipData.newPlainText("Dariush VPN crash", report))
+                    Toast.makeText(this, "Crash report copied. Paste it into ChatGPT.", Toast.LENGTH_LONG).show()
+                }
+                .setNegativeButton("Close", null)
+                .setNeutralButton("Clear") { _, _ -> crashFile.delete() }
+                .show()
+        }
+'''
+    text = text.replace(activity_anchor, crash_capture, 1)
 main.write_text(text)
 
 menu = Path("engine/app/src/main/res/menu/home_menu.xml")
