@@ -10,6 +10,7 @@ import java.net.InetSocketAddress
 import java.net.Socket
 import java.net.URL
 import javax.net.ssl.SSLSocket
+import javax.net.ssl.HttpsURLConnection
 import javax.net.ssl.SNIHostName
 import java.util.Locale
 import java.util.concurrent.Executors
@@ -125,6 +126,11 @@ internal object FreeServerPicker {
                                 it.sslParameters=params
                                 it.soTimeout=3000
                                 it.startHandshake()
+                                // A successful TLS handshake alone does not prove that the
+                                // certificate is valid for this SNI hostname.
+                                if (!HttpsURLConnection.getDefaultHostnameVerifier().verify(sni, it.session)) {
+                                    throw javax.net.ssl.SSLPeerUnverifiedException("Certificate hostname does not match $sni")
+                                }
                             }
                             SniResult(server,sni,TimeUnit.NANOSECONDS.toMillis(System.nanoTime()-started).toInt().coerceAtLeast(1))
                         } catch(_:Exception) { null }
