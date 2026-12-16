@@ -115,38 +115,57 @@ internal object FreeServerPicker {
     private fun fetch():List<Server> {
         fun get(url:String):String {
             val c=URL(url).openConnection() as HttpURLConnection
-            c.connectTimeout=18000;c.readTimeout=22000;c.instanceFollowRedirects=true
-            c.setRequestProperty("User-Agent","Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36")
+            c.connectTimeout=9000;c.readTimeout=12000;c.instanceFollowRedirects=true
+            c.setRequestProperty("User-Agent","Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36")
+            c.setRequestProperty("Accept","text/html,application/xhtml+xml,*/*")
             return try {
                 if(c.responseCode !in 200..299) error("HTTP ${c.responseCode} از ${URL(url).host}")
                 c.inputStream.bufferedReader(Charsets.UTF_8).use{it.readText()}
             } finally { c.disconnect() }
         }
-        val (html,gate)=try { get("https://ipspeed.info/free-sstp.php") to false }
-        catch(e:Exception) { try { get("https://www.vpngate.net/en/") to true }
-            catch(f:Exception) { error("IPSpeed: ${e.message}; VPN Gate: ${f.message}") } }
-        if(html.length<100)error("پاسخ منبع ناقص است.")
-        val rows=Regex("""<tr\b[^>]*>(.*?)</tr>""",setOf(RegexOption.IGNORE_CASE,RegexOption.DOT_MATCHES_ALL))
-        val cells=Regex("""<td\b[^>]*>(.*?)</td>""",setOf(RegexOption.IGNORE_CASE,RegexOption.DOT_MATCHES_ALL))
-        val hostRe=Regex("""(?i)(?:https?://)?([a-z0-9](?:[a-z0-9.-]*[a-z0-9])?\.opengw\.net)(?::(\d{1,5}))?""")
-        fun clean(x:String)=Regex("<[^>]+>").replace(x," ").replace("&nbsp;"," ").trim()
-        val parsed=rows.findAll(html).mapNotNull { row ->
-            val raw=row.groupValues[1]
-            if(gate && !raw.contains("SSTP Hostname",true))return@mapNotNull null
-            val source=if(gate) {
-                val marker=Regex("SSTP\\s*Hostname",RegexOption.IGNORE_CASE).find(raw)
-                marker?.let{raw.substring(it.range.last+1)}.orEmpty()
-            } else raw
-            val match=hostRe.find(source) ?: return@mapNotNull null
-            val port=match.groupValues[2].toIntOrNull() ?: 443
-            if(port !in 1..65535)return@mapNotNull null
-            val country=cells.findAll(raw).map{clean(it.groupValues[1])}.firstOrNull{it.length in 2..40 && it.none(Char::isDigit)} ?: "نامشخص"
-            Server(country,match.groupValues[1],port)
-        }.toList()
-        val fallback=if(gate || parsed.isNotEmpty()) emptyList() else hostRe.findAll(html).mapNotNull{
-            val port=it.groupValues[2].toIntOrNull()?:443
-            if(port in 1..65535)Server("نامشخص",it.groupValues[1],port) else null
-        }.toList()
-        return (parsed+fallback).distinctBy{it.key}.take(100)
+
+        // Try the original sources first, then independent read-only mirrors of VPN Gate.
+        val sources=listOf(
+            "https://ipspeed.info/free-sstp.php" to false,
+            "https://www.vpngate.net/en/" to true,
+            "https://vpngate.4d.workers.dev/en/howto_sstp.aspx" to true,
+            "https://sstp.mehdi-hoore.workers.dev/en/howto_sstp.aspx" to true
+        )
+        val errors=mutableListOf<String>()
+        for ((url,gate) in sources) {
+            val html=try { get(url) } catch(e:Exception) {
+                errors.add("${URL(url).host}: ${e.message}")
+                continue
+            }
+            if(html.length<100) {
+                errors.add("${URL(url).host}: پاسخ ناقص")
+                continue
+            }
+            val rows=Regex("""<tr\\b[^>]*>(.*?)</tr>""",setOf(RegexOption.IGNORE_CASE,RegexOption.DOT_MATCHES_ALL))
+            val cells=Regex("""<td\\b[^>]*>(.*?)</td>""",setOf(RegexOption.IGNORE_CASE,RegexOption.DOT_MATCHES_ALL))
+            val hostRe=Regex("""(?i)(?:https?://)?([a-z0-9](?:[a-z0-9.-]*[a-z0-9])?\\.opengw\\.net)(?::(\\d{1,5}))?""")
+            fun clean(x:String)=Regex("<[^>]+>").replace(x," ").replace("&nbsp;"," ").trim()
+            val parsed=rows.findAll(html).mapNotNull { row ->
+                val raw=row.groupValues[1]
+                if(gate && !raw.contains("SSTP Hostname",true))return@mapNotNull null
+                val source=if(gate) {
+                    val marker=Regex("SSTP\\s*Hostname",RegexOption.IGNORE_CASE).find(raw)
+                    marker?.let{raw.substring(it.range.last+1)}.orEmpty()
+                } else raw
+                val match=hostRe.find(source) ?: return@mapNotNull null
+                val port=match.groupValues[2].toIntOrNull() ?: 443
+                if(port !in 1..65535)return@mapNotNull null
+                val country=cells.findAll(raw).map{clean(it.groupValues[1])}.firstOrNull{it.length in 2..40 && it.none(Char::isDigit)} ?: "نامشخص"
+                Server(country,match.groupValues[1],port)
+            }.toList()
+            val fallback=if(gate || parsed.isNotEmpty()) emptyList() else hostRe.findAll(html).mapNotNull{
+                val port=it.groupValues[2].toIntOrNull()?:443
+                if(port in 1..65535)Server("نامشخص",it.groupValues[1],port) else null
+            }.toList()
+            val servers=(parsed+fallback).distinctBy{it.key}.take(100)
+            if(servers.isNotEmpty()) return servers
+            errors.add("${URL(url).host}: هیچ میزبان SSTP در پاسخ پیدا نشد")
+        }
+        error(errors.joinToString("; ").ifBlank { "هیچ منبعی در دسترس نیست." })
     }
 }
