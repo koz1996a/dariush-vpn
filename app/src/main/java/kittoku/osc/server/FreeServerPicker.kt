@@ -147,7 +147,7 @@ internal object FreeServerPicker {
             val tlsSuccess=java.util.concurrent.atomic.AtomicInteger()
             val certMismatch=java.util.concurrent.atomic.AtomicInteger()
             val handshakeFailure=java.util.concurrent.atomic.AtomicInteger()
-            val candidates=servers.take(30)
+            val candidates=servers.take(12)
             val results=try {
                 candidates.flatMap { server ->
                     // Always test the server's own hostname as the baseline SNI too.
