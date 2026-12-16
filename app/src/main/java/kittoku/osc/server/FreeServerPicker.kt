@@ -141,9 +141,9 @@ internal object FreeServerPicker {
                 errors.add("${URL(url).host}: پاسخ ناقص")
                 continue
             }
-            val rows=Regex("""<tr\\b[^>]*>(.*?)</tr>""",setOf(RegexOption.IGNORE_CASE,RegexOption.DOT_MATCHES_ALL))
-            val cells=Regex("""<td\\b[^>]*>(.*?)</td>""",setOf(RegexOption.IGNORE_CASE,RegexOption.DOT_MATCHES_ALL))
-            val hostRe=Regex("""(?i)(?:https?://)?([a-z0-9](?:[a-z0-9.-]*[a-z0-9])?\\.opengw\\.net)(?::(\\d{1,5}))?""")
+            val rows=Regex("""<tr\b[^>]*>(.*?)</tr>""",setOf(RegexOption.IGNORE_CASE,RegexOption.DOT_MATCHES_ALL))
+            val cells=Regex("""<td\b[^>]*>(.*?)</td>""",setOf(RegexOption.IGNORE_CASE,RegexOption.DOT_MATCHES_ALL))
+            val hostRe=Regex("""(?i)(?:https?://)?([a-z0-9](?:[a-z0-9.-]*[a-z0-9])?\.opengw\.net)(?::(\d{1,5}))?""")
             fun clean(x:String)=Regex("<[^>]+>").replace(x," ").replace("&nbsp;"," ").trim()
             val parsed=rows.findAll(html).mapNotNull { row ->
                 val raw=row.groupValues[1]
