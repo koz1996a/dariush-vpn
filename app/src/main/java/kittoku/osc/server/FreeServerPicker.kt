@@ -116,12 +116,11 @@ internal object FreeServerPicker {
             }
         }.trim()
 
-        return rowRegex.findAll(html).mapNotNull { row ->
+        val tableServers = rowRegex.findAll(html).mapNotNull { row ->
             val rawCells = cellRegex.findAll(row.groupValues[1]).map { it.groupValues[1] }.toList()
             if (rawCells.isEmpty()) return@mapNotNull null
             val cells = rawCells.map(::clean)
 
-            // Do not assume fixed column positions or a single provider hostname suffix.
             val candidates = cells.flatMap { cell ->
                 hostRegex.findAll(cell).map { match ->
                     val host = match.groupValues[1].trim('.')
@@ -130,7 +129,7 @@ internal object FreeServerPicker {
                 }.toList()
             }
             val valid = candidates.firstOrNull { (host, port) ->
-                host.contains('.') && !host.startsWith("www.", true) &&
+                host.endsWith(".opengw.net", true) &&
                     port in 1..65535 && host.split('.').all { label ->
                         label.isNotEmpty() && label.length <= 63 &&
                             label.first().isLetterOrDigit() && label.last().isLetterOrDigit()
@@ -141,11 +140,32 @@ internal object FreeServerPicker {
                 .find(cells.joinToString(" "))?.groupValues?.get(1)?.toIntOrNull()
             val country = cells.firstOrNull { it.length in 2..40 && it.none(Char::isDigit) }
                 ?.takeIf { it.isNotBlank() } ?: "نامشخص"
-
             Server(country, valid.first, valid.second, ping)
-        }.distinctBy { "${it.host}:${it.port}" }
+        }.toList()
+
+        // Fallback: some versions of the source render the server list without HTML <tr>/<td> rows.
+        // Scan the complete response for the provider's hostnames so a changed table layout
+        // does not make the app report an empty server list.
+        val fallbackServers = if (tableServers.isNotEmpty()) emptyList() else {
+            hostRegex.findAll(html).mapNotNull { match ->
+                val host = match.groupValues[1].trim('.')
+                val port = match.groupValues[2].toIntOrNull() ?: 443
+                if (!host.endsWith(".opengw.net", true) || port !in 1..65535) {
+                    null
+                } else {
+                    val start = (match.range.first - 100).coerceAtLeast(0)
+                    val end = (match.range.last + 101).coerceAtMost(html.length)
+                    val nearby = clean(html.substring(start, end))
+                    val ping = Regex("""(\d{1,5})\s*ms""", RegexOption.IGNORE_CASE)
+                        .find(nearby)?.groupValues?.get(1)?.toIntOrNull()
+                    Server("نامشخص", host, port, ping)
+                }
+            }.toList()
+        }
+
+        return (tableServers + fallbackServers)
+            .distinctBy { "${it.host}:${it.port}" }
             .sortedBy { it.ping ?: Int.MAX_VALUE }
             .take(100)
-            .toList()
     }
 }
