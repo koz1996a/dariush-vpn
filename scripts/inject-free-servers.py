@@ -70,6 +70,17 @@ if "dariush_last_crash.txt" not in text:
     text = text.replace(activity_anchor, crash_capture, 1)
 main.write_text(text)
 
+# Verify the certificate against the selected SNI identity when custom SNI is enabled.
+# Keep the actual SSTP endpoint hostname unchanged for TCP and HTTP Host routing.
+ssl_terminal = Path("engine/app/src/main/java/kittoku/osc/terminal/SSLTerminal.kt")
+ssl_text = ssl_terminal.read_text()
+old_verify = "        if (getBooleanPrefValue(OscPrefKey.SSL_DO_VERIFY, bridge.prefs)) {\n            HttpsURLConnection.getDefaultHostnameVerifier().also {\n                if (!it.verify(sslHostname, engine.session)) {\n                    bridge.controlMailbox.send(ControlMessage(Where.SSL, Result.ERR_VERIFICATION_FAILED))\n                    return false\n                }\n            }\n        }"
+new_verify = "        if (getBooleanPrefValue(OscPrefKey.SSL_DO_VERIFY, bridge.prefs)) {\n            // Validate the certificate against the selected SNI identity, while keeping\n            // the TCP/SSTP endpoint hostname unchanged for the tunnel and HTTP Host header.\n            val verificationHostname = if (\n                Build.VERSION.SDK_INT >= Build.VERSION_CODES.N &&\n                getBooleanPrefValue(OscPrefKey.SSL_DO_USE_CUSTOM_SNI, bridge.prefs)\n            ) {\n                getStringPrefValue(OscPrefKey.SSL_CUSTOM_SNI, bridge.prefs)\n            } else {\n                sslHostname\n            }\n            HttpsURLConnection.getDefaultHostnameVerifier().also {\n                if (!it.verify(verificationHostname, engine.session)) {\n                    bridge.controlMailbox.send(ControlMessage(Where.SSL, Result.ERR_VERIFICATION_FAILED))\n                    return false\n                }\n            }\n        }"
+assert old_verify in ssl_text, "SSL hostname verification anchor not found"
+if new_verify not in ssl_text:
+    ssl_text = ssl_text.replace(old_verify, new_verify, 1)
+    ssl_terminal.write_text(ssl_text)
+
 menu = Path("engine/app/src/main/res/menu/home_menu.xml")
 text = menu.read_text()
 anchor = "</menu>"
