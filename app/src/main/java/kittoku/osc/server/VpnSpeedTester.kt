@@ -1,18 +1,34 @@
 package kittoku.osc.server
 
 import android.app.Activity
+import android.app.AlertDialog
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
+import android.net.SSLCertificateSocketFactory
 import android.widget.Toast
-import java.net.HttpURLConnection
-import java.net.URL
+import java.io.BufferedInputStream
+import java.net.InetSocketAddress
+import java.net.Socket
 import java.util.concurrent.TimeUnit
+import javax.net.ssl.SNIHostName
+import javax.net.ssl.SSLParameters
+import javax.net.ssl.SSLSocket
+import javax.net.ssl.SSLSocketFactory
 import kotlin.math.roundToInt
 
 internal object VpnSpeedTester {
     private const val DOWNLOAD_BYTES = 524288
     private const val UPLOAD_BYTES = 131072
+    private const val SAMPLE_COUNT = 3
+    private const val TEST_HOST = "www.cloudflare.com"
+
+    private data class Timing(
+        val dnsMs: Long,
+        val tcpMs: Long,
+        val tlsMs: Long,
+        val ttfbMs: Long
+    )
 
     fun run(activity: Activity) {
         val manager = activity.getSystemService(ConnectivityManager::class.java)
@@ -23,55 +39,96 @@ internal object VpnSpeedTester {
             return
         }
 
-        Toast.makeText(activity, "تست سرعت واقعی از داخل تونل VPN آغاز شد (حدود 640KB مصرف).", Toast.LENGTH_LONG).show()
+        Toast.makeText(activity, "تست چندمرحله‌ای VPN آغاز شد؛ حدود 640KB مصرف می‌شود.", Toast.LENGTH_LONG).show()
         Thread {
             val result = runCatching { measure(network) }
             activity.runOnUiThread {
                 if (activity.isFinishing) return@runOnUiThread
                 val message = result.getOrElse { "تست ناموفق: ${it.message ?: it.javaClass.simpleName}" }
-                Toast.makeText(activity, message, Toast.LENGTH_LONG).show()
+                AlertDialog.Builder(activity)
+                    .setTitle("گزارش تست واقعی VPN")
+                    .setMessage(message)
+                    .setPositiveButton("باشه", null)
+                    .show()
             }
         }.start()
     }
 
-    private fun open(network: Network, address: String): HttpURLConnection {
-        return (network.openConnection(URL(address)) as HttpURLConnection).apply {
-            connectTimeout = 10000
-            readTimeout = 15000
-            useCaches = false
-            setRequestProperty("Cache-Control", "no-cache")
-            setRequestProperty("User-Agent", "DariushVPN-SpeedTest/1.0")
+    private fun median(values: List<Long>): Long {
+        val sorted = values.sorted()
+        return sorted[sorted.size / 2]
+    }
+
+    private fun measureStages(network: Network): Timing {
+        val dnsStart = System.nanoTime()
+        val address = network.getAllByName(TEST_HOST).firstOrNull()
+            ?: error("DNS returned no address")
+        val dnsMs = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - dnsStart)
+
+        val raw = Socket()
+        var ssl: SSLSocket? = null
+        try {
+            network.bindSocket(raw)
+            val tcpStart = System.nanoTime()
+            raw.connect(InetSocketAddress(address, 443), 10000)
+            val tcpMs = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - tcpStart)
+
+            ssl = (SSLSocketFactory.getDefault() as SSLSocketFactory)
+                .createSocket(raw, TEST_HOST, 443, true) as SSLSocket
+            ssl.soTimeout = 10000
+            val params: SSLParameters = ssl.sslParameters
+            params.serverNames = listOf(SNIHostName(TEST_HOST))
+            params.endpointIdentificationAlgorithm = "HTTPS"
+            ssl.sslParameters = params
+
+            val tlsStart = System.nanoTime()
+            ssl.startHandshake()
+            val tlsMs = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - tlsStart)
+
+            val request = "GET /cdn-cgi/trace HTTP/1.1\r\nHost: $TEST_HOST\r\nConnection: close\r\nCache-Control: no-cache\r\nUser-Agent: DariushVPN-SpeedTest/2.0\r\n\r\n"
+            val output = ssl.outputStream
+            output.write(request.toByteArray(Charsets.US_ASCII))
+            output.flush()
+
+            val input = BufferedInputStream(ssl.inputStream)
+            val ttfbStart = System.nanoTime()
+            val first = input.read()
+            if (first < 0) error("HTTPS response was empty")
+            val ttfbMs = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - ttfbStart)
+            if (first !in 0..255) error("Invalid HTTPS response")
+            return Timing(dnsMs, tcpMs, tlsMs, ttfbMs)
+        } finally {
+            runCatching { ssl?.close() }
+            runCatching { raw.close() }
         }
     }
 
     private fun measure(network: Network): String {
-        val latencyStart = System.nanoTime()
-        open(network, "https://www.cloudflare.com/cdn-cgi/trace").run {
-            try {
-                requestMethod = "GET"
-                responseCode.also { code ->
-                    if (code !in 200..299) error("Latency HTTP $code")
-                }
-                inputStream.use { stream -> val buffer = ByteArray(256); stream.read(buffer) }
-            } finally { disconnect() }
-        }
-        val latency = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - latencyStart)
+        val samples = (1..SAMPLE_COUNT).map { measureStages(network) }
+        val dns = median(samples.map { it.dnsMs })
+        val tcp = median(samples.map { it.tcpMs })
+        val tls = median(samples.map { it.tlsMs })
+        val ttfb = median(samples.map { it.ttfbMs })
 
         val downStart = System.nanoTime()
         var received = 0L
-        open(network, "https://speed.cloudflare.com/__down?bytes=$DOWNLOAD_BYTES").run {
-            try {
-                requestMethod = "GET"
-                if (responseCode !in 200..299) error("Download HTTP $responseCode")
-                inputStream.use { stream ->
-                    val buffer = ByteArray(8192)
-                    while (true) {
-                        val count = stream.read(buffer)
-                        if (count < 0) break
-                        received += count
-                    }
+        val download = (network.openConnection(java.net.URL("https://speed.cloudflare.com/__down?bytes=$DOWNLOAD_BYTES")) as java.net.HttpURLConnection)
+        download.connectTimeout = 10000
+        download.readTimeout = 15000
+        download.setRequestProperty("Cache-Control", "no-cache")
+        try {
+            download.requestMethod = "GET"
+            if (download.responseCode !in 200..299) error("Download HTTP ${download.responseCode}")
+            download.inputStream.use { stream ->
+                val buffer = ByteArray(8192)
+                while (true) {
+                    val count = stream.read(buffer)
+                    if (count < 0) break
+                    received += count
                 }
-            } finally { disconnect() }
+            }
+        } finally {
+            download.disconnect()
         }
         val downSeconds = (System.nanoTime() - downStart) / 1_000_000_000.0
         if (received <= 0 || downSeconds <= 0) error("Download data unavailable")
@@ -79,20 +136,25 @@ internal object VpnSpeedTester {
 
         val payload = ByteArray(UPLOAD_BYTES)
         val upStart = System.nanoTime()
-        open(network, "https://speed.cloudflare.com/__up").run {
-            try {
-                requestMethod = "POST"
-                doOutput = true
-                setFixedLengthStreamingMode(payload.size)
-                outputStream.use { it.write(payload); it.flush() }
-                if (responseCode !in 200..299) error("Upload HTTP $responseCode")
-                inputStream.use { it.readBytes() }
-            } finally { disconnect() }
+        val upload = (network.openConnection(java.net.URL("https://speed.cloudflare.com/__up")) as java.net.HttpURLConnection)
+        upload.connectTimeout = 10000
+        upload.readTimeout = 15000
+        upload.setRequestProperty("Cache-Control", "no-cache")
+        try {
+            upload.requestMethod = "POST"
+            upload.doOutput = true
+            upload.setFixedLengthStreamingMode(payload.size)
+            upload.outputStream.use { it.write(payload); it.flush() }
+            if (upload.responseCode !in 200..299) error("Upload HTTP ${upload.responseCode}")
+            upload.inputStream.use { it.readBytes() }
+        } finally {
+            upload.disconnect()
         }
         val upSeconds = (System.nanoTime() - upStart) / 1_000_000_000.0
         if (upSeconds <= 0) error("Upload timing unavailable")
         val upMbps = payload.size * 8.0 / upSeconds / 1_000_000.0
+        fun speed(value: Double) = "${(value * 10).roundToInt() / 10.0}"
 
-        return "سرعت واقعی VPN\nپینگ HTTPS: ${latency}ms\nدانلود: ${(downMbps * 10).roundToInt() / 10.0} Mbps\nآپلود: ${(upMbps * 10).roundToInt() / 10.0} Mbps\nحجم تست: ${received / 1024}KB دانلود + ${UPLOAD_BYTES / 1024}KB آپلود"
+        return "میانه $SAMPLE_COUNT نمونه (ms)\nDNS: ${dns}ms\nTCP: ${tcp}ms\nTLS: ${tls}ms\nزمان پاسخ HTTPS (TTFB): ${ttfb}ms\n\nسرعت واقعی تونل\nدانلود: ${speed(downMbps)} Mbps\nآپلود: ${speed(upMbps)} Mbps\n\nحجم تست: ${received / 1024}KB دانلود + ${UPLOAD_BYTES / 1024}KB آپلود"
     }
 }
