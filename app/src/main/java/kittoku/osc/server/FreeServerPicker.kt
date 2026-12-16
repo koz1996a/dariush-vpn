@@ -80,7 +80,7 @@ internal object FreeServerPicker {
                     0 -> listDialog(a,p,list,done)
                     1 -> apply(a,p,list.first(),done)
                     2 -> showFavorites(a,p,done)
-                    3 -> runSniTests(a,p,list)
+                    3 -> runSniTests(a,p,list,done)
                 }
             }.setNegativeButton("بستن",null).show()
     }
@@ -103,7 +103,7 @@ internal object FreeServerPicker {
             }.setNegativeButton("بستن",null).show()
     }
 
-    private fun runSniTests(a:Activity,p:SharedPreferences,servers:List<Server>) {
+    private fun runSniTests(a:Activity,p:SharedPreferences,servers:List<Server>,done:()->Unit) {
         if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.N) {
             AlertDialog.Builder(a).setMessage("اعمال SNI سفارشی به Android 7 یا بالاتر نیاز دارد.")
                 .setPositiveButton("باشه",null).show()
@@ -145,15 +145,15 @@ internal object FreeServerPicker {
                     "${if(index==0) "★ " else ""}${item.server.host}  |  ${item.sni}  |  ${item.ms} ms"
                 }.toTypedArray()
                 AlertDialog.Builder(a).setTitle("ترکیب‌های موفق SNI: ${results.size}")
-                    .setItems(labels) { _,which -> applySni(a,p,top[which]) }
-                    .setPositiveButton("اتصال با سریع‌ترین ترکیب") { _,_ -> applySni(a,p,top.first()) }
+                    .setItems(labels) { _,which -> applySni(a,p,top[which],done) }
+                    .setPositiveButton("اتصال با سریع‌ترین ترکیب") { _,_ -> applySni(a,p,top.first(),done) }
                     .setNegativeButton("بستن",null)
                     .show()
             }
         }.start()
     }
 
-    private fun applySni(a:Activity,p:SharedPreferences,result:SniResult) {
+    private fun applySni(a:Activity,p:SharedPreferences,result:SniResult,done:()->Unit) {
         p.edit()
             .putString("HOME_HOSTNAME",result.server.host)
             .putString("SSL_PORT",result.server.port.toString())
@@ -164,8 +164,10 @@ internal object FreeServerPicker {
             .putBoolean("RECONNECTION_ENABLED",true)
             .putString("RECONNECTION_COUNT","5")
             .putString("RECONNECTION_INTERVAL","10")
-            .apply()
-        Toast.makeText(a,"ترکیب انتخاب شد: ${result.sni} روی ${result.server.host}. اکنون اتصال را شروع کن.",Toast.LENGTH_LONG).show()
+            .commit()
+        // Refresh the activity's preference widgets after persisting the selected values.
+        done()
+        Toast.makeText(a,"اطلاعات سرور و SNI ذخیره شد: ${result.server.host} | ${result.sni}",Toast.LENGTH_LONG).show()
     }
 
     private fun apply(a:Activity,p:SharedPreferences,s:Server,done:()->Unit) {
