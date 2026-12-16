@@ -19,13 +19,44 @@ import java.util.concurrent.TimeUnit
 internal object FreeServerPicker {
     private const val FAV = "DARIUSH_SSTP_FAVORITES"
     private val SNI_HOSTS = listOf(
-        "hcaptcha.com",
-        "www.sciencedirect.com",
-        "auth.vercel.com",
+        "chatgpt.com",
+        "www.chatgpt.com",
+        "chat.openai.com",
+        "ws.chatgpt.com",
+        "android.chat.openai.com",
+        "tcr9i.chat.openai.com",
         "chess.com",
+        "cloudflareinsights.com",
+        "grok.com",
+        "elsevier.com",
+        "qaraati.ir",
+        "iranva.ir",
+        "app.hubspot.com",
+        "masterwow.ir",
+        "ilovepdf.com",
+        "tgju.org",
+        "hcaptcha.com",
+        "github.com",
+        "sciencedirect.com",
+        "researchgate.net",
+        "hyundai.com",
+        "verizon.com",
+        "scopus.com",
+        "sourceforge.net",
+        "speedtest.net",
+        "npmjs.com",
+        "tandfonline.com",
+        "speedtest.org",
+        "yahoo.com",
+        "openai.com",
+        "uploadina.com",
+        "letsencrypt.org",
+        "moj.ir",
         "unpkg.com",
         "static.cloudflareinsights.com",
-        "www.speedtest.net"
+        "www.speedtest.net",
+        "www.sciencedirect.com",
+        "auth.vercel.com"
     )
     private data class SniResult(val server:Server,val sni:String,val ms:Int)
     private data class Server(val country:String,val host:String,val port:Int,val ping:Int?=null) {
@@ -110,7 +141,7 @@ internal object FreeServerPicker {
                 .setPositiveButton("باشه",null).show()
             return
         }
-        Toast.makeText(a,"در حال آزمایش ۷ دامنه SNI روی سرورها…",Toast.LENGTH_LONG).show()
+        Toast.makeText(a,"در حال آزمایش ${SNI_HOSTS.size} دامنه SNI روی سرورها…",Toast.LENGTH_LONG).show()
         Thread {
             val pool=Executors.newFixedThreadPool(16)
             val results=try {
