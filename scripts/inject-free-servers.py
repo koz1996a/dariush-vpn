@@ -7,6 +7,26 @@ helper_target = Path("engine/app/src/main/java/kittoku/osc/server/FreeServerPick
 helper_target.parent.mkdir(parents=True, exist_ok=True)
 shutil.copyfile(helper_source, helper_target)
 
+# Make integer preference reads tolerant of both legacy String and native Number values.
+# Some existing installs contain numeric SharedPreferences entries, while upstream reads them as Strings.
+int_accessor = Path("engine/app/src/main/java/kittoku/osc/preference/accessor/int.kt")
+int_text = int_accessor.read_text()
+old_int_reader = """internal fun getIntPrefValue(key: OscPrefKey, prefs: SharedPreferences): Int {
+    return prefs.getString(key.name, null)?.toIntOrNull() ?: DEFAULT_INT_MAP[key]!!
+}"""
+new_int_reader = """internal fun getIntPrefValue(key: OscPrefKey, prefs: SharedPreferences): Int {
+    return when (val value = prefs.all[key.name]) {
+        is Number -> value.toInt()
+        is String -> value.toIntOrNull() ?: DEFAULT_INT_MAP[key]!!
+        else -> DEFAULT_INT_MAP[key]!!
+    }
+}"""
+assert old_int_reader in int_text, "Integer preference accessor anchor not found"
+if new_int_reader not in int_text:
+    int_text = int_text.replace(old_int_reader, new_int_reader, 1)
+    int_accessor.write_text(int_text)
+
+
 main = Path("engine/app/src/main/java/kittoku/osc/activity/MainActivity.kt")
 text = main.read_text()
 anchor = "import kittoku.osc.preference.OscPrefKey\n"
