@@ -125,6 +125,8 @@ internal object FreeServerPicker {
             } finally { c.disconnect() }
         }
 
+        val errors=mutableListOf<String>()
+
         // Prefer a GitHub-hosted snapshot refreshed by GitHub Actions.
         // This avoids relying on the phone's DNS/reachability to VPN Gate and rate-limited public proxies.
         val hostedUrls = listOf(
@@ -156,7 +158,6 @@ internal object FreeServerPicker {
             "https://vpngate.4d.workers.dev/en/howto_sstp.aspx" to true,
             "https://sstp.mehdi-hoore.workers.dev/en/howto_sstp.aspx" to true
         )
-        val errors=mutableListOf<String>()
         for ((url,gate) in sources) {
             val html=try { get(url) } catch(e:Exception) {
                 errors.add("${URL(url).host}: ${e.message}")
