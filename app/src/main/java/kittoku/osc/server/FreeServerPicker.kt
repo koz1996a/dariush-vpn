@@ -144,36 +144,52 @@ internal object FreeServerPicker {
         Toast.makeText(a,"در حال آزمایش ${SNI_HOSTS.size} دامنه SNI روی سرورها…",Toast.LENGTH_LONG).show()
         Thread {
             val pool=Executors.newFixedThreadPool(16)
+            val tlsSuccess=java.util.concurrent.atomic.AtomicInteger()
+            val certMismatch=java.util.concurrent.atomic.AtomicInteger()
+            val handshakeFailure=java.util.concurrent.atomic.AtomicInteger()
+            val candidates=servers.take(30)
             val results=try {
-                servers.flatMap { server ->
-                    SNI_HOSTS.map { sni -> pool.submit<SniResult?> {
+                candidates.flatMap { server ->
+                    // Always test the server's own hostname as the baseline SNI too.
+                    (listOf(server.host)+SNI_HOSTS).distinct().map { sni -> pool.submit<SniResult?> {
                         val started=System.nanoTime()
                         try {
                             val socket=javax.net.ssl.SSLSocketFactory.getDefault().createSocket() as SSLSocket
                             socket.use {
                                 it.connect(InetSocketAddress(server.host,server.port),2500)
+                                it.soTimeout=3500
                                 val params=it.sslParameters
                                 params.serverNames=listOf(SNIHostName(sni))
                                 it.sslParameters=params
-                                it.soTimeout=3000
                                 it.startHandshake()
-                                // A successful TLS handshake alone does not prove that the
-                                // certificate is valid for this SNI hostname.
+                                tlsSuccess.incrementAndGet()
+                                // Only offer combinations whose peer certificate matches
+                                // the selected SNI; never bypass certificate verification.
                                 if (!HttpsURLConnection.getDefaultHostnameVerifier().verify(sni, it.session)) {
-                                    throw javax.net.ssl.SSLPeerUnverifiedException("Certificate hostname does not match $sni")
+                                    certMismatch.incrementAndGet()
+                                    return@submit null
                                 }
                             }
                             SniResult(server,sni,TimeUnit.NANOSECONDS.toMillis(System.nanoTime()-started).toInt().coerceAtLeast(1))
-                        } catch(_:Exception) { null }
+                        } catch(_:Exception) {
+                            handshakeFailure.incrementAndGet()
+                            null
+                        }
                     }}
-                }.mapNotNull { runCatching { it.get(5,TimeUnit.SECONDS) }.getOrNull() }
+                }.mapNotNull { runCatching { it.get(7,TimeUnit.SECONDS) }.getOrNull() }
                     .sortedBy { it.ms }
             } finally { pool.shutdownNow() }
             a.runOnUiThread {
                 if(a.isFinishing)return@runOnUiThread
                 if(results.isEmpty()) {
+                    val message = "سرورهای بررسی‌شده: ${candidates.size}\n" +
+                        "تلاش‌های SNI: ${candidates.size * (SNI_HOSTS.size + 1)}\n" +
+                        "TLS Handshake موفق: ${tlsSuccess.get()}\n" +
+                        "گواهی نامنطبق با SNI: ${certMismatch.get()}\n" +
+                        "Handshake ناموفق/قطع اتصال: ${handshakeFailure.get()}\n\n" +
+                        "نام سرور اصلی هم آزمایش شد. اگر TLS موفق باشد ولی گواهی نامنطبق باشد، ترکیب برای اتصال امن پیشنهاد نمی‌شود."
                     AlertDialog.Builder(a).setTitle("نتایج SNI: ناموفق")
-                        .setMessage("هیچ ترکیب سرور/SNI موفق به TLS Handshake نشد. این نتیجه به معنی خراب‌بودن قطعی سرورها نیست.")
+                        .setMessage(message)
                         .setPositiveButton("باشه",null).show()
                     return@runOnUiThread
                 }
