@@ -127,7 +127,7 @@ internal object FreeServerPicker {
         // Try the original sources first, then independent read-only mirrors of VPN Gate.
         val sources=listOf(
             "https://ipspeed.info/free-sstp.php" to false,
-            "https://www.vpngate.net/en/" to true,
+            "https://www.vpngate.net/en/howto_sstp.aspx" to true,
             "https://vpngate.4d.workers.dev/en/howto_sstp.aspx" to true,
             "https://sstp.mehdi-hoore.workers.dev/en/howto_sstp.aspx" to true
         )
