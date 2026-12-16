@@ -3,6 +3,7 @@ package kittoku.osc.server
 import android.app.Activity
 import android.content.SharedPreferences
 import android.widget.Toast
+import org.json.JSONObject
 import androidx.appcompat.app.AlertDialog
 import java.net.HttpURLConnection
 import java.net.InetSocketAddress
@@ -124,7 +125,31 @@ internal object FreeServerPicker {
             } finally { c.disconnect() }
         }
 
-        // Try the original sources first, then independent read-only mirrors of VPN Gate.
+        // Prefer a GitHub-hosted snapshot refreshed by GitHub Actions.
+        // This avoids relying on the phone's DNS/reachability to VPN Gate and rate-limited public proxies.
+        val hostedUrls = listOf(
+            "https://raw.githubusercontent.com/koz1996a/dariush-vpn/main/servers.json",
+            "https://cdn.jsdelivr.net/gh/koz1996a/dariush-vpn@main/servers.json"
+        )
+        for (hostedUrl in hostedUrls) {
+            try {
+                val root = JSONObject(get(hostedUrl))
+                val array = root.optJSONArray("servers") ?: continue
+                val hosted = (0 until array.length()).mapNotNull { index ->
+                    val item = array.optJSONObject(index) ?: return@mapNotNull null
+                    val host = item.optString("host").trim()
+                    val port = item.optInt("port", 443)
+                    if (host.isBlank() || !host.endsWith(".opengw.net") || port !in 1..65535) null
+                    else Server(item.optString("country", "نامشخص"), host, port)
+                }.distinctBy { it.key }.take(100)
+                if (hosted.isNotEmpty()) return hosted
+                errors.add("${URL(hostedUrl).host}: فهرست میزبانی‌شده خالی است")
+            } catch (e: Exception) {
+                errors.add("${URL(hostedUrl).host}: ${e.message}")
+            }
+        }
+
+        // Direct sources are retained as fallbacks.
         val sources=listOf(
             "https://ipspeed.info/free-sstp.php" to false,
             "https://www.vpngate.net/en/howto_sstp.aspx" to true,
