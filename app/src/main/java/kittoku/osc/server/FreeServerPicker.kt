@@ -79,7 +79,7 @@ internal object FreeServerPicker {
                 setRequestProperty("Accept-Language", "en-US,en;q=0.9")
                 setRequestProperty("Cache-Control", "no-cache")
             }
-            try {
+            return try {
                 val status = connection.responseCode
                 if (status !in 200..299) {
                     throw IllegalStateException("HTTP $status from ${URL(address).host}")
