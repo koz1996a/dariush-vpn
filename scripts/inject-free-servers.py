@@ -39,7 +39,7 @@ text = main.read_text()
 anchor = "import kittoku.osc.preference.OscPrefKey\n"
 assert anchor in text, "MainActivity import anchor not found"
 if "import kittoku.osc.server.VpnSpeedTester" not in text:
-    text = text.replace(anchor, anchor + "import kittoku.osc.server.VpnSpeedTester\\n", 1)
+    text = text.replace(anchor, anchor + "import kittoku.osc.server.VpnSpeedTester\n", 1)
 assert anchor in text, "MainActivity import anchor not found"
 if "import kittoku.osc.server.FreeServerPicker" not in text:
     text = text.replace(anchor, anchor + "import kittoku.osc.server.FreeServerPicker\n", 1)
@@ -49,6 +49,10 @@ assert anchor in text, "MainActivity menu handler anchor not found"
 replacement = anchor + "            R.id.free_servers -> {\n                FreeServerPicker.show(this, prefs) { updatePreferenceView() }\n            }\n\n"
 if "R.id.free_servers ->" not in text:
     text = text.replace(anchor, replacement, 1)
+speed_anchor = "            R.id.free_servers -> {\n                FreeServerPicker.show(this, prefs) { updatePreferenceView() }\n            }\n"
+if "R.id.test_vpn_speed ->" not in text:
+    assert speed_anchor in text, "Free server menu action anchor not found"
+    text = text.replace(speed_anchor, speed_anchor + "            R.id.test_vpn_speed -> VpnSpeedTester.run(this)\n", 1)
 # Capture the next fatal exception and show it on the next app launch.
 activity_anchor = "        super.onCreate(savedInstanceState)\n"
 assert activity_anchor in text, "MainActivity onCreate anchor not found"
@@ -96,7 +100,7 @@ text = menu.read_text()
 anchor = "</menu>"
 assert anchor in text, "Home menu closing tag not found"
 if "test_vpn_speed" not in text:
-    text = text.replace(anchor, '    <item android:id="@+id/test_vpn_speed" android:title="تست سرعت واقعی VPN" />\\n\\n' + anchor, 1)
+    text = text.replace(anchor, '    <item android:id="@+id/test_vpn_speed" android:title="تست سرعت واقعی VPN" />\n\n' + anchor, 1)
 assert anchor in text, "Home menu closing tag not found"
 if "free_servers" not in text:
     text = text.replace(anchor, '    <item\n        android:id="@+id/free_servers"\n        android:title="Free SSTP Servers" />\n\n' + anchor, 1)
