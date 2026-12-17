@@ -5,38 +5,27 @@ if(NOT DEFINED OPENVPN3_SOURCE_DIR)
     message(FATAL_ERROR "Set OPENVPN3_SOURCE_DIR to the pinned OpenVPN 3 source checkout")
 endif()
 
+if(NOT EXISTS "${OPENVPN3_SOURCE_DIR}/cmake/findcoredeps.cmake")
+    message(FATAL_ERROR "OPENVPN3_SOURCE_DIR does not contain the expected OpenVPN 3 CMake helpers")
+endif()
+
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
+# Reuse OpenVPN 3's own dependency wiring and compile definitions. Its helper
+# deliberately compiles data_epoch.cpp in the same target as ovpncli.cpp.
 list(PREPEND CMAKE_MODULE_PATH "${OPENVPN3_SOURCE_DIR}/cmake")
-
-# Use OpenVPN 3's patched Asio overlay and the Android-built vcpkg packages.
-find_package(asio REQUIRED)
-find_package(lz4 REQUIRED)
-find_package(fmt CONFIG REQUIRED)
-find_package(OpenSSL REQUIRED)
+include(findcoredeps)
 
 add_library(dariush_openvpn3_core SHARED
     "${OPENVPN3_SOURCE_DIR}/client/ovpncli.cpp"
-    "${OPENVPN3_SOURCE_DIR}/openvpn/crypto/data_epoch.cpp"
 )
 
-target_include_directories(dariush_openvpn3_core PRIVATE "${OPENVPN3_SOURCE_DIR}")
+add_core_dependencies(dariush_openvpn3_core)
+
 target_compile_definitions(dariush_openvpn3_core PRIVATE
-    ASIO_STANDALONE
-    USE_ASIO
-    HAVE_LZ4
-    USE_OPENSSL
     OPENVPN_PLATFORM_ANDROID
-)
-
-target_link_libraries(dariush_openvpn3_core PRIVATE
-    asio::asio
-    lz4::lz4
-    fmt::fmt
-    OpenSSL::SSL
-    OpenSSL::Crypto
 )
 
 set_target_properties(dariush_openvpn3_core PROPERTIES
