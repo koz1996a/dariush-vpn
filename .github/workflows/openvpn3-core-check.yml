@@ -1,0 +1,75 @@
+name: OpenVPN 3 Core compatibility build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ "feature/openvpn3-core" ]
+    paths:
+      - ".github/workflows/openvpn3-core-check.yml"
+      - "openvpn3-core.lock"
+      - "docs/openvpn3-integration-plan.md"
+  pull_request:
+    branches: [ "feature/openvpn3-core" ]
+    paths:
+      - ".github/workflows/openvpn3-core-check.yml"
+      - "openvpn3-core.lock"
+      - "docs/openvpn3-integration-plan.md"
+
+permissions:
+  contents: read
+
+jobs:
+  linux-core-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Dariush
+        uses: actions/checkout@v4
+
+      - name: Install OpenVPN 3 Core build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            ca-certificates cmake ninja-build g++ pkg-config git \
+            libasio-dev libcap-dev libfmt-dev liblz4-dev \
+            libjsoncpp-dev libssl-dev libxxhash-dev
+
+      - name: Read pinned upstream revision
+        id: pin
+        run: |
+          COMMIT="$(sed -n 's/^commit=//p' openvpn3-core.lock)"
+          test "${#COMMIT}" -eq 40
+          echo "commit=$COMMIT" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout pinned OpenVPN 3 Core
+        run: |
+          git init openvpn3
+          git -C openvpn3 remote add origin https://github.com/OpenVPN/openvpn3.git
+          git -C openvpn3 fetch --depth 1 origin "${{ steps.pin.outputs.commit }}"
+          git -C openvpn3 checkout --detach FETCH_HEAD
+          test "$(git -C openvpn3 rev-parse HEAD)" = "${{ steps.pin.outputs.commit }}"
+
+      - name: Configure OpenVPN 3 Core
+        run: cmake -S openvpn3 -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build OpenVPN 3 client smoke target
+        run: cmake --build build --target ovpncli --parallel 2
+
+      - name: Verify client binary
+        run: |
+          test -x build/test/ovpncli/ovpncli
+          build/test/ovpncli/ovpncli --help
+
+      - name: Preserve upstream license notices
+        run: |
+          mkdir -p openvpn3-license
+          cp openvpn3/LICENSE.md openvpn3-license/
+          cp openvpn3/LICENSES/MPL-2.0.txt openvpn3-license/
+          cp openvpn3/LICENSES/AGPL-3.0-only.txt openvpn3-license/
+
+      - name: Upload core smoke-test evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: openvpn3-core-linux-smoke
+          path: |
+            build/test/ovpncli/ovpncli
+            openvpn3-license/
