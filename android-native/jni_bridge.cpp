@@ -262,7 +262,7 @@ Java_com_dariush_vpn_OpenVpnNative_nativeStart(JNIEnv *env, jclass, jstring prof
     std::string pass = from_java(env, password);
     g_client = std::make_unique<DariushOpenVPNClient>();
     DariushOpenVPNClient *client = g_client.get();
-    g_worker = std::thread([client, content, user, pass]() {
+    g_worker = std::thread([client, content, user, pass]() mutable {
         try {
         notify_status("در حال بررسی پروفایل…");
         openvpn::ClientAPI::Config config;
