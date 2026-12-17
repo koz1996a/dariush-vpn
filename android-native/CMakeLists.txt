@@ -20,7 +20,7 @@ include(findcoredeps)
 
 add_library(dariush_openvpn3_core SHARED
     "${OPENVPN3_SOURCE_DIR}/client/ovpncli.cpp"
-    # JNI entry points: profile parsing/version smoke API; VPN tunnel lifecycle follows separately.
+    # JNI entry points: OpenVPN client lifecycle and Android VpnService TUN bridge.
     "${CMAKE_CURRENT_LIST_DIR}/jni_bridge.cpp"
 )
 
