@@ -1,0 +1,73 @@
+name: OpenVPN 3 Android ARM64 native build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ "feature/openvpn3-core" ]
+    paths:
+      - "android-native/**"
+      - ".github/workflows/openvpn3-android-arm64.yml"
+      - "openvpn3-core.lock"
+      - "docs/openvpn3-android-build-notes.md"
+
+permissions:
+  contents: read
+
+jobs:
+  android-arm64:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Dariush
+        uses: actions/checkout@v4
+
+      - name: Install Android NDK
+        uses: android-actions/setup-android@v3
+
+      - name: Checkout pinned OpenVPN 3 Core
+        run: |
+          git clone https://github.com/OpenVPN/openvpn3.git openvpn3
+          git -C openvpn3 checkout 736792f13868fe0a387c98f531a965e16ff4f173
+
+      - name: Bootstrap pinned vcpkg
+        run: |
+          git clone --depth 1 --branch 2025.02.14 https://github.com/microsoft/vcpkg.git
+          ./vcpkg/bootstrap-vcpkg.sh
+
+      - name: Build native dependencies for Android ARM64
+        env:
+          VCPKG_ROOT: ${{ github.workspace }}/vcpkg
+          ANDROID_NDK_HOME: ${{ env.ANDROID_NDK_HOME }}
+        run: |
+          ./vcpkg/vcpkg install asio fmt lz4 openssl --triplet arm64-android --overlay-ports=openvpn3/deps/vcpkg-ports
+
+      - name: Configure OpenVPN 3 Core for Android ARM64
+        env:
+          VCPKG_ROOT: ${{ github.workspace }}/vcpkg
+          ANDROID_NDK_HOME: ${{ env.ANDROID_NDK_HOME }}
+        run: |
+          cmake -S android-native -B build/android-arm64 -G Ninja \
+            -DOPENVPN3_SOURCE_DIR="$GITHUB_WORKSPACE/openvpn3" \
+            -DCMAKE_TOOLCHAIN_FILE="$VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake" \
+            -DVCPKG_CHAINLOAD_TOOLCHAIN_FILE="$ANDROID_NDK_HOME/build/cmake/android.toolchain.cmake" \
+            -DVCPKG_TARGET_TRIPLET=arm64-android \
+            -DVCPKG_OVERLAY_PORTS="$GITHUB_WORKSPACE/openvpn3/deps/vcpkg-ports" \
+            -DANDROID_ABI=arm64-v8a \
+            -DANDROID_PLATFORM=android-23 \
+            -DANDROID_STL=c++_shared \
+            -DCMAKE_BUILD_TYPE=Release
+
+      - name: Compile OpenVPN 3 Core shared library
+        run: cmake --build build/android-arm64 --parallel 2
+
+      - name: Verify Android ELF architecture
+        run: |
+          test -f build/android-arm64/libdariush_openvpn3_core.so
+          "$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf" -h build/android-arm64/libdariush_openvpn3_core.so | tee elf-header.txt
+          grep -q "AArch64" elf-header.txt
+
+      - name: Upload ARM64 native library
+        uses: actions/upload-artifact@v4
+        with:
+          name: dariush-openvpn3-core-arm64
+          path: build/android-arm64/libdariush_openvpn3_core.so
+          if-no-files-found: error
