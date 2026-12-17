@@ -238,8 +238,8 @@ internal object FreeServerPicker {
         return try {
             raw.connect(InetSocketAddress(s.host,s.port),4500)
             raw.soTimeout=6000
-            tls=(javax.net.ssl.SSLSocketFactory.getDefault()
-                .createSocket(raw,s.host,s.port,true) as SSLSocket)
+            val sslFactory = javax.net.ssl.SSLSocketFactory.getDefault() as javax.net.ssl.SSLSocketFactory
+            tls = sslFactory.createSocket(raw, s.host, s.port, true) as SSLSocket
             val params=tls.sslParameters
             params.endpointIdentificationAlgorithm="HTTPS"
             tls.sslParameters=params
