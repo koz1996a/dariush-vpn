@@ -58,7 +58,7 @@ jobs:
       - name: Verify client binary
         run: |
           test -x build/test/ovpncli/ovpncli
-          build/test/ovpncli/ovpncli --help
+          build/test/ovpncli/ovpncli --version
 
       - name: Preserve upstream license notices
         run: |
