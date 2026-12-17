@@ -244,7 +244,7 @@ Java_com_dariush_vpn_OpenVpnNative_nativeValidateProfile(JNIEnv *env, jclass, js
 }
 
 extern "C" JNIEXPORT jstring JNICALL
-Java_com_dariush_vpn_OpenVpnNative_nativeStart(JNIEnv *env, jclass, jstring profile, jobject service) {
+Java_com_dariush_vpn_OpenVpnNative_nativeStart(JNIEnv *env, jclass, jstring profile, jobject service, jstring username, jstring password) {
     std::unique_lock<std::mutex> lock(g_mutex);
     if (g_worker.joinable()) {
         if (!g_worker_done.load()) return to_java(env, "An OpenVPN session is already running");
@@ -257,19 +257,42 @@ Java_com_dariush_vpn_OpenVpnNative_nativeStart(JNIEnv *env, jclass, jstring prof
     g_worker_done.store(false);
     g_service = env->NewGlobalRef(service);
     std::string content = from_java(env, profile);
+    std::string user = from_java(env, username);
+    std::string pass = from_java(env, password);
     g_client = std::make_unique<DariushOpenVPNClient>();
     DariushOpenVPNClient *client = g_client.get();
-    g_worker = std::thread([client, content]() {
+    g_worker = std::thread([client, content, user, pass]() {
         notify_status("در حال بررسی پروفایل…");
         openvpn::ClientAPI::Config config;
         config.content = content;
         auto evaluated = client->eval_config(config);
         if (evaluated.error) {
             notify_status(evaluated.message.empty() ? "پروفایل نامعتبر است" : evaluated.message);
-        } else if (!evaluated.autologin) {
-            notify_status("این پروفایل نام کاربری یا رمز عبور می‌خواهد؛ ورود هنوز در رابط کاربری پیاده‌سازی نشده است");
         } else {
-            notify_status("در حال برقراری تونل OpenVPN…");
+            if (!evaluated.autologin) {
+                if (user.empty() || pass.empty()) {
+                    notify_status("این سرور نام کاربری و رمز عبور می‌خواهد؛ آن‌ها را در برنامه وارد کن");
+                } else {
+                    openvpn::ClientAPI::ProvideCreds credentials;
+                    credentials.username = user;
+                    credentials.password = pass;
+                    const auto credential_status = client->provide_creds(credentials);
+                    if (credential_status.error) {
+                        notify_status(credential_status.message.empty() ? "پذیرش اطلاعات ورود ناموفق بود" : credential_status.message);
+                    } else {
+                        notify_status("اطلاعات ورود دریافت شد؛ در حال برقراری تونل…");
+                        try {
+                            auto status = client->connect();
+                            if (status.error) notify_status(status.message.empty() ? "اتصال OpenVPN ناموفق بود" : status.message);
+                        } catch (const std::exception &e) {
+                            notify_status(std::string("خطای OpenVPN: ") + e.what());
+                        } catch (...) {
+                            notify_status("خطای ناشناخته در موتور OpenVPN");
+                        }
+                    }
+                }
+            } else {
+                notify_status("در حال برقراری تونل OpenVPN…");
             try {
                 auto status = client->connect();
                 if (status.error) notify_status(status.message.empty() ? "اتصال OpenVPN ناموفق بود" : status.message);
@@ -277,6 +300,7 @@ Java_com_dariush_vpn_OpenVpnNative_nativeStart(JNIEnv *env, jclass, jstring prof
                 notify_status(std::string("خطای OpenVPN: ") + e.what());
             } catch (...) {
                 notify_status("خطای ناشناخته در موتور OpenVPN");
+            }
             }
         }
         client->stop();
