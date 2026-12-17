@@ -1,0 +1,5 @@
+# Audited upstream revision for the OpenVPN 3 Core integration spike.
+repository=https://github.com/OpenVPN/openvpn3.git
+commit=736792f13868fe0a387c98f531a965e16ff4f173
+license=MPL-2.0 OR AGPL-3.0-only WITH openvpn3-openssl-exception
+selected-license=MPL-2.0
