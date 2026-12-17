@@ -24,6 +24,16 @@ add_library(dariush_openvpn3_core SHARED
 
 add_core_dependencies(dariush_openvpn3_core)
 
+# OpenVPN 3's generic UNIX helper links pthread explicitly. Android's NDK
+# provides pthread symbols through libc and has no separate libpthread.so.
+if(ANDROID)
+    get_target_property(_dariush_core_link_libs dariush_openvpn3_core LINK_LIBRARIES)
+    if(_dariush_core_link_libs)
+        list(REMOVE_ITEM _dariush_core_link_libs pthread)
+        set_property(TARGET dariush_openvpn3_core PROPERTY LINK_LIBRARIES "${_dariush_core_link_libs}")
+    endif()
+endif()
+
 target_compile_definitions(dariush_openvpn3_core PRIVATE
     OPENVPN_PLATFORM_ANDROID
 )
