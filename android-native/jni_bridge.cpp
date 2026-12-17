@@ -5,6 +5,7 @@
 #include <mutex>
 #include <thread>
 #include <atomic>
+#include <algorithm>
 
 #include <client/ovpncli.hpp>
 
@@ -276,7 +277,9 @@ Java_com_dariush_vpn_OpenVpnNative_nativeStart(JNIEnv *env, jclass, jstring prof
                     openvpn::ClientAPI::ProvideCreds credentials;
                     credentials.username = user;
                     credentials.password = pass;
+                    std::fill(pass.begin(), pass.end(), '\0');
                     const auto credential_status = client->provide_creds(credentials);
+                    std::fill(credentials.password.begin(), credentials.password.end(), '\0');
                     if (credential_status.error) {
                         notify_status(credential_status.message.empty() ? "پذیرش اطلاعات ورود ناموفق بود" : credential_status.message);
                     } else {
