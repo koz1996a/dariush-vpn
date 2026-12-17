@@ -20,8 +20,13 @@ jobs:
       - name: Checkout Dariush
         uses: actions/checkout@v4
 
-      - name: Install Android NDK
+      - name: Install Android SDK and NDK
         uses: android-actions/setup-android@v3
+
+      - name: Install pinned Android NDK
+        run: |
+          sdkmanager --install "ndk;27.2.12479018"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/27.2.12479018" >> "$GITHUB_ENV"
 
       - name: Checkout pinned OpenVPN 3 Core
         run: |
@@ -38,6 +43,7 @@ jobs:
           VCPKG_ROOT: ${{ github.workspace }}/vcpkg
           ANDROID_NDK_HOME: ${{ env.ANDROID_NDK_HOME }}
         run: |
+          test -x "$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++"
           ./vcpkg/vcpkg install asio fmt lz4 openssl --triplet arm64-android --overlay-ports=openvpn3/deps/vcpkg-ports
 
       - name: Configure OpenVPN 3 Core for Android ARM64
