@@ -13,6 +13,8 @@ import android.util.Log;
 public class DariushVpnService extends VpnService {
     public static final String ACTION_STATUS = "com.dariush.vpn.STATUS";
     public static final String EXTRA_PROFILE = "profile";
+    public static final String EXTRA_USERNAME = "username";
+    public static final String EXTRA_PASSWORD = "password";
     private static final String CHANNEL_ID = "dariush_vpn";
     private static final int NOTIFICATION_ID = 4103;
 
@@ -31,7 +33,8 @@ public class DariushVpnService extends VpnService {
             return START_NOT_STICKY;
         }
         String profile = intent.getStringExtra(EXTRA_PROFILE);
-        String result = OpenVpnNative.start(profile, this);
+        String result = OpenVpnNative.start(profile, this,
+                intent.getStringExtra(EXTRA_USERNAME), intent.getStringExtra(EXTRA_PASSWORD));
         if (!"OK".equals(result)) {
             publishStatus("شروع ناموفق: " + result);
             stopForeground(true);
