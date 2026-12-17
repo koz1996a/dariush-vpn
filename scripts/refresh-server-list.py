@@ -27,6 +27,9 @@ for row in re.findall(r"<tr\b[^>]*>(.*?)</tr>", html, re.I | re.S):
     if not match:
         continue
     host = match.group(1).lower()
+    # Dariush policy: retain only explicitly Public VPN Gate relays.
+    if "public" not in host:
+        continue
     port = int(match.group(2) or 443)
     if not 1 <= port <= 65535:
         continue
