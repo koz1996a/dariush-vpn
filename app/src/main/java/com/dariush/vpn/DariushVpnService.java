@@ -45,6 +45,15 @@ public class DariushVpnService extends VpnService {
         return START_NOT_STICKY;
     }
 
+    @Override public void onRevoke() {
+        publishStatus("دسترسی VPN از طرف اندروید لغو شد");
+        OpenVpnNative.stop();
+        teardownTunnel();
+        stopForeground(true);
+        stopSelf();
+        super.onRevoke();
+    }
+
     @Override public void onDestroy() {
         OpenVpnNative.stop();
         teardownTunnel();
