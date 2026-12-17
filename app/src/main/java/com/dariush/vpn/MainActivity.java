@@ -13,6 +13,7 @@ import android.graphics.Color;
 import android.graphics.Typeface;
 import android.view.Gravity;
 import android.widget.Button;
+import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -28,6 +29,8 @@ public class MainActivity extends Activity {
     private static final int GOLD = Color.rgb(220, 178, 86);
     private TextView status;
     private TextView coreStatus;
+    private EditText usernameInput;
+    private EditText passwordInput;
     private String selectedProfile;
     private final BroadcastReceiver statusReceiver = new BroadcastReceiver() {
         @Override public void onReceive(Context context, Intent intent) {
@@ -68,11 +71,26 @@ public class MainActivity extends Activity {
         root.addView(importButton, params(12)); importButton.setOnClickListener(v -> openProfilePicker());
         Button validateButton = button("اعتبارسنجی پروفایل");
         root.addView(validateButton, params(10)); validateButton.setOnClickListener(v -> validateSelectedProfile());
+        usernameInput = new EditText(this);
+        usernameInput.setSingleLine(true);
+        usernameInput.setHint("نام کاربری (در صورت نیاز)");
+        usernameInput.setTextColor(Color.WHITE);
+        usernameInput.setHintTextColor(Color.GRAY);
+        usernameInput.setBackgroundTintList(android.content.res.ColorStateList.valueOf(GOLD));
+        root.addView(usernameInput, params(8));
+        passwordInput = new EditText(this);
+        passwordInput.setSingleLine(true);
+        passwordInput.setHint("رمز عبور (در صورت نیاز)");
+        passwordInput.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        passwordInput.setTextColor(Color.WHITE);
+        passwordInput.setHintTextColor(Color.GRAY);
+        passwordInput.setBackgroundTintList(android.content.res.ColorStateList.valueOf(GOLD));
+        root.addView(passwordInput, params(8));
         Button connectButton = button("اتصال به VPN");
         root.addView(connectButton, params(10)); connectButton.setOnClickListener(v -> requestVpnPermission());
         Button disconnectButton = button("قطع اتصال");
         root.addView(disconnectButton, params(10)); disconnectButton.setOnClickListener(v -> stopService(new Intent(this, DariushVpnService.class)));
-        TextView note = text("برای اتصال، فایل .ovpn معتبر و دسترسی VPN اندروید لازم است. پروفایل‌های نیازمند نام کاربری/رمز در این مرحله هنوز پشتیبانی نمی‌شوند.", 13, Color.GRAY);
+        TextView note = text("برای اتصال، فایل .ovpn معتبر و دسترسی VPN اندروید لازم است. در صورت نیاز، نام کاربری و رمز عبور را وارد کن؛ اطلاعات ورود ذخیره نمی‌شوند.", 13, Color.GRAY);
         note.setGravity(Gravity.CENTER); root.addView(note, params(24));
         setContentView(root);
 
@@ -139,6 +157,8 @@ public class MainActivity extends Activity {
     private void startVpnService() {
         Intent intent = new Intent(this, DariushVpnService.class);
         intent.putExtra(DariushVpnService.EXTRA_PROFILE, selectedProfile);
+        intent.putExtra(DariushVpnService.EXTRA_USERNAME, usernameInput == null ? "" : usernameInput.getText().toString());
+        intent.putExtra(DariushVpnService.EXTRA_PASSWORD, passwordInput == null ? "" : passwordInput.getText().toString());
         if (Build.VERSION.SDK_INT >= 26) startForegroundService(intent);
         else startService(intent);
         status.setText("درخواست اتصال ارسال شد…");
