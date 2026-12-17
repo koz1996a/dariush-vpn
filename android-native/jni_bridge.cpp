@@ -13,6 +13,7 @@ JavaVM *g_vm = nullptr;
 std::mutex g_mutex;
 std::unique_ptr<class DariushOpenVPNClient> g_client;
 std::thread g_worker;
+std::atomic<bool> g_worker_done{true};
 jobject g_service = nullptr;
 
 class EnvScope {
@@ -228,9 +229,16 @@ Java_com_dariush_vpn_OpenVpnNative_nativeValidateProfile(JNIEnv *env, jclass, js
 
 extern "C" JNIEXPORT jstring JNICALL
 Java_com_dariush_vpn_OpenVpnNative_nativeStart(JNIEnv *env, jclass, jstring profile, jobject service) {
-    std::lock_guard<std::mutex> lock(g_mutex);
-    if (g_worker.joinable()) return to_java(env, "An OpenVPN session is already running");
+    std::unique_lock<std::mutex> lock(g_mutex);
+    if (g_worker.joinable()) {
+        if (!g_worker_done.load()) return to_java(env, "An OpenVPN session is already running");
+        lock.unlock();
+        g_worker.join();
+        lock.lock();
+        g_client.reset();
+    }
     if (!service) return to_java(env, "VPN service reference is missing");
+    g_worker_done.store(false);
     g_service = env->NewGlobalRef(service);
     std::string content = from_java(env, profile);
     g_client = std::make_unique<DariushOpenVPNClient>();
@@ -261,6 +269,7 @@ Java_com_dariush_vpn_OpenVpnNative_nativeStart(JNIEnv *env, jclass, jstring prof
             std::lock_guard<std::mutex> guard(g_mutex);
             if (g_service) { scope.env->DeleteGlobalRef(g_service); g_service = nullptr; }
         }
+        g_worker_done.store(true);
     });
     return to_java(env, "OK");
 }
@@ -276,4 +285,5 @@ Java_com_dariush_vpn_OpenVpnNative_nativeStop(JNIEnv *, jclass) {
     if (g_worker.joinable() && g_worker.get_id() != std::this_thread::get_id()) g_worker.join();
     std::lock_guard<std::mutex> lock(g_mutex);
     g_client.reset();
+    g_worker_done.store(true);
 }
