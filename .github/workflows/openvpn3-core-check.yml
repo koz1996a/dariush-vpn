@@ -21,6 +21,7 @@ permissions:
 jobs:
   linux-core-smoke:
     runs-on: ubuntu-latest
+    timeout-minutes: 35
     steps:
       - name: Checkout Dariush
         uses: actions/checkout@v4
@@ -58,6 +59,7 @@ jobs:
       - name: Verify client binary
         run: |
           test -x build/test/ovpncli/ovpncli
+          file build/test/ovpncli/ovpncli
           build/test/ovpncli/ovpncli --version
 
       - name: Preserve upstream license notices
