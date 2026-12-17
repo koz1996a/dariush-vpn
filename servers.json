@@ -1,112 +1,139 @@
 {
   "source": "https://www.vpngate.net/en/",
-  "updated_utc": "2026-12-17T07:19:31.148286+00:00",
+  "updated_utc": "2026-12-17T13:17:27.759995+00:00",
   "servers": [
     {
-      "host": "public-vpn-160.opengw.net",
+      "host": "public-vpn-105.opengw.net",
       "port": 443,
       "country": "Japan",
-      "throughputMbps": 296.28,
-      "sessions": 179
+      "throughputMbps": 337.17,
+      "sessions": 104
+    },
+    {
+      "host": "public-vpn-210.opengw.net",
+      "port": 443,
+      "country": "Japan",
+      "throughputMbps": 234.44,
+      "sessions": 106
+    },
+    {
+      "host": "public-vpn-100.opengw.net",
+      "port": 443,
+      "country": "Japan",
+      "throughputMbps": 221.26,
+      "sessions": 199
+    },
+    {
+      "host": "public-vpn-187.opengw.net",
+      "port": 443,
+      "country": "Japan",
+      "throughputMbps": 329.57,
+      "sessions": 112
+    },
+    {
+      "host": "public-vpn-229.opengw.net",
+      "port": 443,
+      "country": "Japan",
+      "throughputMbps": 223.3,
+      "sessions": 135
     },
     {
       "host": "public-vpn-71.opengw.net",
       "port": 443,
       "country": "Japan",
-      "throughputMbps": 319.92,
-      "sessions": 104
+      "throughputMbps": 267.64,
+      "sessions": 98
     },
     {
-      "host": "public-vpn-185.opengw.net",
+      "host": "public-vpn-82.opengw.net",
       "port": 443,
       "country": "Japan",
-      "throughputMbps": 519.97,
-      "sessions": 145
+      "throughputMbps": 268.88,
+      "sessions": 94
     },
     {
-      "host": "public-vpn-133.opengw.net",
+      "host": "public-vpn-47.opengw.net",
       "port": 443,
       "country": "Japan",
-      "throughputMbps": 314.13,
-      "sessions": 114
+      "throughputMbps": 211.5,
+      "sessions": 71
     },
     {
-      "host": "public-vpn-182.opengw.net",
+      "host": "public-vpn-98.opengw.net",
       "port": 443,
       "country": "Japan",
-      "throughputMbps": 995.2,
-      "sessions": 163
+      "throughputMbps": 222.28,
+      "sessions": 152
     },
     {
-      "host": "public-vpn-198.opengw.net",
+      "host": "public-vpn-215.opengw.net",
       "port": 443,
       "country": "Japan",
-      "throughputMbps": 1031.99,
-      "sessions": 183
+      "throughputMbps": 261.65,
+      "sessions": 56
+    },
+    {
+      "host": "public-vpn-51.opengw.net",
+      "port": 443,
+      "country": "Japan",
+      "throughputMbps": 220.57,
+      "sessions": 120
     },
     {
       "host": "public-vpn-235.opengw.net",
       "port": 443,
       "country": "Japan",
-      "throughputMbps": 317.16,
-      "sessions": 79
+      "throughputMbps": 245.52,
+      "sessions": 84
     },
     {
-      "host": "public-vpn-196.opengw.net",
+      "host": "public-vpn-261.opengw.net",
       "port": 443,
       "country": "Japan",
-      "throughputMbps": 523.24,
-      "sessions": 63
+      "throughputMbps": 239.94,
+      "sessions": 92
     },
     {
-      "host": "public-vpn-105.opengw.net",
+      "host": "public-vpn-42.opengw.net",
       "port": 443,
       "country": "Japan",
-      "throughputMbps": 641.65,
-      "sessions": 113
+      "throughputMbps": 254.84,
+      "sessions": 57
     },
     {
-      "host": "public-vpn-53.opengw.net",
+      "host": "public-vpn-44.opengw.net",
       "port": 443,
       "country": "Japan",
-      "throughputMbps": 276.54,
-      "sessions": 14
+      "throughputMbps": 208.9,
+      "sessions": 54
     },
     {
-      "host": "public-vpn-201.opengw.net",
+      "host": "public-vpn-186.opengw.net",
       "port": 443,
       "country": "Japan",
-      "throughputMbps": 284.04,
-      "sessions": 101
+      "throughputMbps": 537.65,
+      "sessions": 260
     },
     {
-      "host": "public-vpn-81.opengw.net",
+      "host": "public-vpn-156.opengw.net",
       "port": 443,
       "country": "Japan",
-      "throughputMbps": 287.33,
-      "sessions": 99
+      "throughputMbps": 265.62,
+      "sessions": 89
     },
     {
-      "host": "public-vpn-219.opengw.net",
+      "host": "public-vpn-74.opengw.net",
       "port": 443,
       "country": "Japan",
-      "throughputMbps": 357.37,
-      "sessions": 282
+      "throughputMbps": 213.59,
+      "sessions": 45
     },
     {
-      "host": "public-vpn-79.opengw.net",
+      "host": "public-vpn-192.opengw.net",
       "port": 443,
       "country": "Japan",
-      "throughputMbps": 262.76,
-      "sessions": 82
-    },
-    {
-      "host": "public-vpn-257.opengw.net",
-      "port": 443,
-      "country": "Japan",
-      "throughputMbps": 619.7,
-      "sessions": 126
+      "throughputMbps": 247.51,
+      "sessions": 275
     }
-  ],
-  "policy": "Only hostnames containing 'public' are retained."
+  ]
 }
