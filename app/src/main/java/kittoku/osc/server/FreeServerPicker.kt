@@ -26,7 +26,15 @@ internal object FreeServerPicker {
         "chess.com",
         "unpkg.com",
         "static.cloudflareinsights.com",
-        "www.speedtest.net"
+        "www.speedtest.net",
+        "www.microsoft.com",
+        "www.amazon.com",
+        "www.wikipedia.org",
+        "www.mozilla.org",
+        "www.github.com",
+        "www.apple.com",
+        "www.cloudflare.com",
+        "www.google.com"
     )
     private data class SniResult(val server:Server,val sni:String,val ms:Int)
     private data class Server(
@@ -128,7 +136,7 @@ internal object FreeServerPicker {
             val candidates=servers.take(12)
             val results=try {
                 candidates.flatMap { server ->
-                    // Always test the server's own hostname as the baseline SNI too.
+                    // Test only the explicitly configured SNI candidates; never inject server.host.
                     SNI_HOSTS.distinct().map { sni -> pool.submit<SniResult?> {
                         val started=System.nanoTime()
                         try {
@@ -161,7 +169,7 @@ internal object FreeServerPicker {
                 if(a.isFinishing)return@runOnUiThread
                 if(results.isEmpty()) {
                     val message = "سرورهای بررسی‌شده: ${candidates.size}\n" +
-                        "تلاش‌های SNI: ${candidates.size * (SNI_HOSTS.size + 1)}\n" +
+                        "تلاش‌های SNI: ${candidates.size * SNI_HOSTS.distinct().size}\n" +
                         "TLS Handshake موفق: ${tlsSuccess.get()}\n" +
                         "گواهی نامنطبق با SNI: ${certMismatch.get()}\n" +
                         "Handshake ناموفق/قطع اتصال: ${handshakeFailure.get()}\n\n" +
