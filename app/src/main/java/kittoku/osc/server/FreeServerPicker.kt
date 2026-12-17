@@ -20,44 +20,13 @@ internal object FreeServerPicker {
     private const val FAV = "DARIUSH_SSTP_FAVORITES"
     private fun isPublicHost(host: String) = host.contains("public", ignoreCase = true)
     private val SNI_HOSTS = listOf(
-        "chatgpt.com",
-        "www.chatgpt.com",
-        "chat.openai.com",
-        "ws.chatgpt.com",
-        "android.chat.openai.com",
-        "tcr9i.chat.openai.com",
-        "chess.com",
-        "cloudflareinsights.com",
-        "grok.com",
-        "elsevier.com",
-        "qaraati.ir",
-        "iranva.ir",
-        "app.hubspot.com",
-        "masterwow.ir",
-        "ilovepdf.com",
-        "tgju.org",
         "hcaptcha.com",
-        "github.com",
-        "sciencedirect.com",
-        "researchgate.net",
-        "hyundai.com",
-        "verizon.com",
-        "scopus.com",
-        "sourceforge.net",
-        "speedtest.net",
-        "npmjs.com",
-        "tandfonline.com",
-        "speedtest.org",
-        "yahoo.com",
-        "openai.com",
-        "uploadina.com",
-        "letsencrypt.org",
-        "moj.ir",
+        "www.sciencedirect.com",
+        "auth.vercel.com",
+        "chess.com",
         "unpkg.com",
         "static.cloudflareinsights.com",
-        "www.speedtest.net",
-        "www.sciencedirect.com",
-        "auth.vercel.com"
+        "www.speedtest.net"
     )
     private data class SniResult(val server:Server,val sni:String,val ms:Int)
     private data class Server(
