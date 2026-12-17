@@ -102,7 +102,7 @@ internal object FreeServerPicker {
 
     private fun actions(a:Activity,p:SharedPreferences,list:List<Server>,done:()->Unit) {
         AlertDialog.Builder(a).setTitle("سرورهای SSTP تأییدشده: ${list.size}")
-            .setItems(arrayOf("انتخاب از فهرست آزمایش‌شده","اتصال با سریع‌ترین سرور","علاقه‌مندی‌ها","تست چندگانه SNI")) { _,n ->
+            .setItems(arrayOf("انتخاب از فهرست آزمایش‌شده","اتصال با کمترین زمان دست‌دهی SSTP","علاقه‌مندی‌ها","تست چندگانه SNI")) { _,n ->
                 when(n) {
                     0 -> listDialog(a,p,list,done)
                     1 -> apply(a,p,list.first(),done)
@@ -248,10 +248,10 @@ internal object FreeServerPicker {
 
             val path="/sra_{BA195980-CD49-458b-9E23-C84EE0ADCD75}/"
             val correlation=java.util.UUID.randomUUID().toString().uppercase(Locale.US)
-            val request="SSTP_DUPLEX_POST $path HTTP/1.1\\r\\n"+
-                "Host: ${s.host}\\r\\n"+
-                "SSTPCORRELATIONID: {$correlation}\\r\\n"+
-                "Content-Length: 18446744073709551615\\r\\n\\r\\n"
+            val request="SSTP_DUPLEX_POST $path HTTP/1.1\r\n"+
+                "Host: ${s.host}\r\n"+
+                "SSTPCORRELATIONID: {$correlation}\r\n"+
+                "Content-Length: 18446744073709551615\r\n\r\n"
             tls.outputStream.write(request.toByteArray(Charsets.US_ASCII))
             tls.outputStream.flush()
 
