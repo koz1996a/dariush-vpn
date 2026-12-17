@@ -19,6 +19,7 @@ import java.util.concurrent.TimeUnit
 internal object FreeServerPicker {
     private const val FAV = "DARIUSH_SSTP_FAVORITES"
     private fun isPublicHost(host: String) = host.contains("public", ignoreCase = true)
+    private fun isEligibleHost(host: String) = isPublicHost(host) || host.equals("vpn420445663.opengw.net", ignoreCase = true)
     private val SNI_HOSTS = listOf(
         "hcaptcha.com",
         "www.sciencedirect.com",
@@ -37,6 +38,14 @@ internal object FreeServerPicker {
         "www.google.com"
     )
     private data class SniResult(val server:Server,val sni:String,val ms:Int)
+    // Four endpoints that have already passed an SSTP_DUPLEX_POST HTTP 200 test
+    // and, for vpn420445663, a real connection in Dariush VPN.
+    private fun knownServers() = listOf(
+        Server("تأییدشده", "vpn420445663.opengw.net", 1570),
+        Server("تأییدشده", "public-vpn-158.opengw.net", 443),
+        Server("تأییدشده", "public-vpn-105.opengw.net", 443),
+        Server("تأییدشده", "public-vpn-226.opengw.net", 443)
+    )
     private data class Server(
         val country:String,
         val host:String,
@@ -78,7 +87,7 @@ internal object FreeServerPicker {
             val candidates=saved.mapNotNull { key ->
                 val port=key.substringAfterLast(':',"").toIntOrNull() ?: return@mapNotNull null
                 val host=key.substringBeforeLast(':')
-                if(host.isBlank() || !isPublicHost(host)) null else Server("★",host,port)
+                if(host.isBlank() || !isEligibleHost(host)) null else Server("★",host,port)
             }
             val live=probe(candidates)
             p.edit().putStringSet(FAV,live.map{it.key}.toSet()).apply()
@@ -92,8 +101,8 @@ internal object FreeServerPicker {
     }
 
     private fun actions(a:Activity,p:SharedPreferences,list:List<Server>,done:()->Unit) {
-        AlertDialog.Builder(a).setTitle("سرورهای سالم: ${list.size}")
-            .setItems(arrayOf("انتخاب از فهرست آزمایش‌شده","اتصال با سریع‌ترین سرور","علاقه‌مندی‌ها","تست چندگانه SNI")) { _,n ->
+        AlertDialog.Builder(a).setTitle("سرورهای SSTP تأییدشده: ${list.size}")
+            .setItems(arrayOf("انتخاب از فهرست آزمایش‌شده","اتصال با کمترین زمان دست‌دهی SSTP","علاقه‌مندی‌ها","تست چندگانه SNI")) { _,n ->
                 when(n) {
                     0 -> listDialog(a,p,list,done)
                     1 -> apply(a,p,list.first(),done)
@@ -220,20 +229,65 @@ internal object FreeServerPicker {
         Toast.makeText(a,"سرور ${s.host} انتخاب شد؛ تلاش مجدد خودکار فعال است.",Toast.LENGTH_LONG).show()
     }
 
+    // Validate the actual SSTP HTTP negotiation, not merely an open TCP port.
+    // TLS certificate and hostname verification remain enabled.
+    private fun probeSstp(s:Server):Int? {
+        val started=System.nanoTime()
+        val raw=Socket()
+        var tls:SSLSocket?=null
+        return try {
+            raw.connect(InetSocketAddress(s.host,s.port),4500)
+            raw.soTimeout=6000
+            val sslFactory = javax.net.ssl.SSLSocketFactory.getDefault() as javax.net.ssl.SSLSocketFactory
+            tls = sslFactory.createSocket(raw, s.host, s.port, true) as SSLSocket
+            val params=tls.sslParameters
+            params.endpointIdentificationAlgorithm="HTTPS"
+            tls.sslParameters=params
+            tls.soTimeout=6000
+            tls.startHandshake()
+
+            val path="/sra_{BA195980-CD49-458b-9E23-C84EE0ADCD75}/"
+            val correlation=java.util.UUID.randomUUID().toString().uppercase(Locale.US)
+            val request="SSTP_DUPLEX_POST $path HTTP/1.1\r\n"+
+                "Host: ${s.host}\r\n"+
+                "SSTPCORRELATIONID: {$correlation}\r\n"+
+                "Content-Length: 18446744073709551615\r\n\r\n"
+            tls.outputStream.write(request.toByteArray(Charsets.US_ASCII))
+            tls.outputStream.flush()
+
+            val header=java.io.ByteArrayOutputStream()
+            val marker=byteArrayOf(13,10,13,10)
+            while(header.size()<8192) {
+                val b=tls.inputStream.read()
+                if(b<0) break
+                header.write(b)
+                val bytes=header.toByteArray()
+                val n=bytes.size
+                if(n>=4 && bytes[n-4]==marker[0] && bytes[n-3]==marker[1] &&
+                    bytes[n-2]==marker[2] && bytes[n-1]==marker[3]) break
+            }
+            val status=header.toString("US-ASCII").lineSequence().firstOrNull().orEmpty()
+            if(!status.contains(" 200 ")) null
+            else TimeUnit.NANOSECONDS.toMillis(System.nanoTime()-started).toInt().coerceAtLeast(1)
+        } catch(_:Exception) {
+            null
+        } finally {
+            runCatching { tls?.close() }
+            runCatching { raw.close() }
+        }
+    }
+
     private fun probe(input:List<Server>):List<Server> {
-        val pool=Executors.newFixedThreadPool(12)
+        val pool=Executors.newFixedThreadPool(4)
         return try {
             input.distinctBy{it.key}.map { s -> pool.submit<Server?> {
-                val start=System.nanoTime()
-                try {
-                    Socket().use { it.connect(InetSocketAddress(s.host,s.port),1800) }
-                    s.copy(ping=TimeUnit.NANOSECONDS.toMillis(System.nanoTime()-start).toInt().coerceAtLeast(1))
-                } catch(_:Exception) { null }
-            }}.mapNotNull { runCatching{it.get(3,TimeUnit.SECONDS)}.getOrNull() }
-                // Provider throughput is a ranking hint; TCP connect time is not a speed test.
-                .sortedWith(compareByDescending<Server> { it.throughputMbps ?: -1.0 }
-                    .thenBy { it.sessions ?: Int.MAX_VALUE }
-                    .thenBy { it.ping ?: Int.MAX_VALUE })
+                probeSstp(s)?.let { ms -> s.copy(ping=ms) }
+            }}.mapNotNull { runCatching{it.get(12,TimeUnit.SECONDS)}.getOrNull() }
+                // Rank by verified SSTP negotiation latency. This is not advertised as
+                // real tunnel throughput; the selected tunnel can be speed-tested afterward.
+                .sortedWith(compareBy<Server> { it.ping ?: Int.MAX_VALUE }
+                    .thenByDescending { it.throughputMbps ?: -1.0 }
+                    .thenBy { it.sessions ?: Int.MAX_VALUE })
         } finally { pool.shutdownNow() }
     }
 
@@ -273,7 +327,7 @@ internal object FreeServerPicker {
                         sourcePing = item.optInt("sourcePingMs", -1).takeIf { it >= 0 }
                     )
                 }.distinctBy { it.key }.take(100)
-                if (hosted.isNotEmpty()) return hosted
+                if (hosted.isNotEmpty()) return (hosted + knownServers()).distinctBy { it.key }.take(100)
                 errors.add("${URL(hostedUrl).host}: فهرست میزبانی‌شده خالی است")
             } catch (e: Exception) {
                 errors.add("${URL(hostedUrl).host}: ${e.message}")
@@ -321,9 +375,11 @@ internal object FreeServerPicker {
                 if(port in 1..65535 && isPublicHost(it.groupValues[1]))Server("نامشخص",it.groupValues[1],port) else null
             }.toList()
             val servers=(parsed+fallback).distinctBy{it.key}.take(100)
-            if(servers.isNotEmpty()) return servers
+            if(servers.isNotEmpty()) return (servers + knownServers()).distinctBy { it.key }.take(100)
             errors.add("${URL(url).host}: هیچ میزبان SSTP در پاسخ پیدا نشد")
         }
+        val known = knownServers()
+        if (known.isNotEmpty()) return known
         error(errors.joinToString("; ").ifBlank { "هیچ منبعی در دسترس نیست." })
     }
 }
