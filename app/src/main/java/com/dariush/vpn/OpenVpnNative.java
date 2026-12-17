@@ -17,14 +17,14 @@ public final class OpenVpnNative {
         if (profile == null || profile.trim().isEmpty()) return "پروفایل خالی است";
         return nativeValidateProfile(profile);
     }
-    public static String start(String profile, DariushVpnService service) {
+    public static String start(String profile, DariushVpnService service, String username, String password) {
         if (!AVAILABLE) return "کتابخانه OpenVPN در APK موجود نیست";
         if (profile == null || profile.trim().isEmpty()) return "پروفایل خالی است";
-        return nativeStart(profile, service);
+        return nativeStart(profile, service, username == null ? "" : username, password == null ? "" : password);
     }
     public static void stop() { if (AVAILABLE) nativeStop(); }
     private static native String nativeCoreVersion();
     private static native String nativeValidateProfile(String profile);
-    private static native String nativeStart(String profile, DariushVpnService service);
+    private static native String nativeStart(String profile, DariushVpnService service, String username, String password);
     private static native void nativeStop();
 }
