@@ -18,6 +18,8 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.x"
+      - name: Test server parser and source classification
+        run: python3 -m unittest discover -s tests -v
       - name: Fetch and parse VPN Gate SSTP servers
         run: python3 scripts/refresh-server-list.py
       - name: Publish updated server snapshot
