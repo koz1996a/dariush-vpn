@@ -31,7 +31,8 @@ jobs:
           sudo apt-get install -y --no-install-recommends \
             ca-certificates cmake ninja-build g++ pkg-config git \
             libasio-dev libcap-dev libfmt-dev liblz4-dev \
-            libjsoncpp-dev libssl-dev libxxhash-dev
+            libjsoncpp-dev libssl-dev libxxhash-dev \
+            libnl-3-dev libnl-genl-3-dev
 
       - name: Read pinned upstream revision
         id: pin
