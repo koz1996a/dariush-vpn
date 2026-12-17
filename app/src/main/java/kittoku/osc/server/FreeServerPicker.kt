@@ -137,7 +137,7 @@ internal object FreeServerPicker {
             val results=try {
                 candidates.flatMap { server ->
                     // Test only the explicitly configured SNI candidates; never inject server.host.
-                    SNI_HOSTS.distinct().map { sni -> pool.submit<SniResult?> {
+                    (listOf(server.host) + SNI_HOSTS).distinct().map { sni -> pool.submit<SniResult?> {
                         val started=System.nanoTime()
                         try {
                             val socket=javax.net.ssl.SSLSocketFactory.getDefault().createSocket() as SSLSocket
