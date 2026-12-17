@@ -129,7 +129,7 @@ internal object FreeServerPicker {
             val results=try {
                 candidates.flatMap { server ->
                     // Always test the server's own hostname as the baseline SNI too.
-                    (listOf(server.host)+SNI_HOSTS).distinct().map { sni -> pool.submit<SniResult?> {
+                    SNI_HOSTS.distinct().map { sni -> pool.submit<SniResult?> {
                         val started=System.nanoTime()
                         try {
                             val socket=javax.net.ssl.SSLSocketFactory.getDefault().createSocket() as SSLSocket
@@ -204,6 +204,8 @@ internal object FreeServerPicker {
     private fun apply(a:Activity,p:SharedPreferences,s:Server,done:()->Unit) {
         p.edit().putString("HOME_HOSTNAME",s.host).putString("SSL_PORT",s.port.toString())
             .putString("HOME_USERNAME","vpn").putString("HOME_PASSWORD","vpn")
+            // A plain server selection must not inherit a previous server hostname as custom SNI.
+            .putBoolean("SSL_DO_USE_CUSTOM_SNI",false).putString("SSL_CUSTOM_SNI","")
             .putBoolean("RECONNECTION_ENABLED",true).putString("RECONNECTION_COUNT","5")
             .putString("RECONNECTION_INTERVAL","10").apply()
         done()
