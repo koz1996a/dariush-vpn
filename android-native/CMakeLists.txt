@@ -28,6 +28,7 @@ target_compile_definitions(dariush_openvpn3_core PRIVATE
     USE_ASIO
     HAVE_LZ4
     USE_OPENSSL
+    OPENVPN_PLATFORM_ANDROID
 )
 
 target_link_libraries(dariush_openvpn3_core PRIVATE
