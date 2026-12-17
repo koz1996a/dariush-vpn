@@ -20,6 +20,7 @@ include(findcoredeps)
 
 add_library(dariush_openvpn3_core SHARED
     "${OPENVPN3_SOURCE_DIR}/client/ovpncli.cpp"
+    "${CMAKE_CURRENT_LIST_DIR}/jni_bridge.cpp"
 )
 
 add_core_dependencies(dariush_openvpn3_core)
