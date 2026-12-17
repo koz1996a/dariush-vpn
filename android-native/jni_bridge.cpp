@@ -263,6 +263,7 @@ Java_com_dariush_vpn_OpenVpnNative_nativeStart(JNIEnv *env, jclass, jstring prof
     g_client = std::make_unique<DariushOpenVPNClient>();
     DariushOpenVPNClient *client = g_client.get();
     g_worker = std::thread([client, content, user, pass]() {
+        try {
         notify_status("در حال بررسی پروفایل…");
         openvpn::ClientAPI::Config config;
         config.content = content;
@@ -305,6 +306,11 @@ Java_com_dariush_vpn_OpenVpnNative_nativeStart(JNIEnv *env, jclass, jstring prof
                 notify_status("خطای ناشناخته در موتور OpenVPN");
             }
             }
+        }
+        } catch (const std::exception &e) {
+            notify_status(std::string("خطای داخلی OpenVPN: ") + e.what());
+        } catch (...) {
+            notify_status("خطای داخلی ناشناخته در OpenVPN");
         }
         client->stop();
         notify_stopped();
