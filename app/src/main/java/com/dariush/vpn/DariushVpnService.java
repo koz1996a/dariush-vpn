@@ -110,6 +110,11 @@ public class DariushVpnService extends VpnService {
         publishStatus(message);
     }
 
+    public void onNativeStopped() {
+        stopForeground(true);
+        stopSelf();
+    }
+
     private void publishStatus(String message) {
         Intent update = new Intent(ACTION_STATUS);
         update.setPackage(getPackageName());
