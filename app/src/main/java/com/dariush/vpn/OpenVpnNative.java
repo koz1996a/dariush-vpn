@@ -1,41 +1,30 @@
 package com.dariush.vpn;
 
-/**
- * Thin JNI entry point for the pinned OpenVPN 3 Core build.
- *
- * Profile validation is native parsing only; it does not establish a VPN tunnel.
- */
+/** JNI facade for the OpenVPN 3 client engine. */
 public final class OpenVpnNative {
     private static final boolean AVAILABLE;
-
     static {
         boolean loaded;
-        try {
-            System.loadLibrary("dariush_openvpn3_core");
-            loaded = true;
-        } catch (UnsatisfiedLinkError error) {
-            loaded = false;
-        }
+        try { System.loadLibrary("dariush_openvpn3_core"); loaded = true; }
+        catch (UnsatisfiedLinkError error) { loaded = false; }
         AVAILABLE = loaded;
     }
-
     private OpenVpnNative() {}
-
-    public static boolean isAvailable() {
-        return AVAILABLE;
-    }
-
-    public static String coreVersion() {
-        if (!AVAILABLE) return "OpenVPN Core native library is not packaged";
-        return nativeCoreVersion();
-    }
-
+    public static boolean isAvailable() { return AVAILABLE; }
+    public static String coreVersion() { return AVAILABLE ? nativeCoreVersion() : "OpenVPN Core native library is not packaged"; }
     public static String validateProfile(String profile) {
-        if (!AVAILABLE) return "OpenVPN Core native library is not packaged";
+        if (!AVAILABLE) return "کتابخانه OpenVPN در APK موجود نیست";
         if (profile == null || profile.trim().isEmpty()) return "پروفایل خالی است";
         return nativeValidateProfile(profile);
     }
-
+    public static String start(String profile, DariushVpnService service) {
+        if (!AVAILABLE) return "کتابخانه OpenVPN در APK موجود نیست";
+        if (profile == null || profile.trim().isEmpty()) return "پروفایل خالی است";
+        return nativeStart(profile, service);
+    }
+    public static void stop() { if (AVAILABLE) nativeStop(); }
     private static native String nativeCoreVersion();
     private static native String nativeValidateProfile(String profile);
+    private static native String nativeStart(String profile, DariushVpnService service);
+    private static native void nativeStop();
 }
