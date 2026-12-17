@@ -18,21 +18,21 @@ SOURCE_FAMILY = "vpngate"
 SOURCE_URL = "https://www.vpngate.net/en/"
 USER_AGENT = "DariushVPN-ServerListBot/1.1"
 HOST_RE = re.compile(
-    r"(?<![a-z0-9.-])([a-z0-9](?:[a-z0-9.-]*[a-z0-9])?\\.opengw\\.net)(?::(\\d{1,5}))?",
+    r"(?<![a-z0-9.-])([a-z0-9](?:[a-z0-9.-]*[a-z0-9])?\.opengw\.net)(?::(\d{1,5}))?",
     re.I,
 )
 
 
 def clean(value):
     value = re.sub(r"<[^>]*>", " ", value)
-    return re.sub(r"\\s+", " ", unescape(value)).strip()
+    return re.sub(r"\s+", " ", unescape(value)).strip()
 
 
 def parse_servers(html, source_url=SOURCE_URL):
     """Parse SSTP rows; deduplicate by normalized hostname and port."""
     servers = {}
-    for row in re.findall(r"<tr\\b[^>]*>(.*?)</tr>", html, re.I | re.S):
-        if not re.search(r"SSTP\\s*Hostname", row, re.I):
+    for row in re.findall(r"<tr\b[^>]*>(.*?)</tr>", html, re.I | re.S):
+        if not re.search(r"SSTP\s*Hostname", row, re.I):
             continue
         match = HOST_RE.search(row)
         if not match:
@@ -48,7 +48,7 @@ def parse_servers(html, source_url=SOURCE_URL):
         if key in servers:
             continue
 
-        cells = re.findall(r"<td\\b[^>]*>(.*?)</td>", row, re.I | re.S)
+        cells = re.findall(r"<td\b[^>]*>(.*?)</td>", row, re.I | re.S)
         country = clean(cells[0])[:50] if cells else "Unknown"
         item = {
             "host": host,
@@ -58,9 +58,9 @@ def parse_servers(html, source_url=SOURCE_URL):
             "sourceFamily": SOURCE_FAMILY,
             "sourceUrl": source_url,
         }
-        throughput = re.search(r"([\\d,.]+)\\s*Mbps", row, re.I)
-        sessions = re.search(r"([\\d,]+)\\s*sessions", row, re.I)
-        ping = re.search(r"Ping:\\s*(\\d+)\\s*ms", row, re.I)
+        throughput = re.search(r"([\d,.]+)\s*Mbps", row, re.I)
+        sessions = re.search(r"([\d,]+)\s*sessions", row, re.I)
+        ping = re.search(r"Ping:\s*(\d+)\s*ms", row, re.I)
         if throughput:
             item["throughputMbps"] = float(throughput.group(1).replace(",", ""))
         if sessions:
@@ -109,7 +109,7 @@ def main():
         print(f"Server refresh failed: {exc}", file=sys.stderr)
         return 1
     Path("servers.json").write_text(
-        json.dumps(payload, ensure_ascii=False, indent=2) + "\\n",
+        json.dumps(payload, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
     print(f"Wrote {len(servers)} unique public SSTP servers from {SOURCE_ID}")
