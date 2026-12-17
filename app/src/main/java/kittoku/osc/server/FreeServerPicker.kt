@@ -378,6 +378,8 @@ internal object FreeServerPicker {
             if(servers.isNotEmpty()) return (servers + knownServers()).distinctBy { it.key }.take(100)
             errors.add("${URL(url).host}: هیچ میزبان SSTP در پاسخ پیدا نشد")
         }
-        val known = knownServers()\n        if (known.isNotEmpty()) return known\n        error(errors.joinToString("; ").ifBlank { "هیچ منبعی در دسترس نیست." })
+        val known = knownServers()
+        if (known.isNotEmpty()) return known
+        error(errors.joinToString("; ").ifBlank { "هیچ منبعی در دسترس نیست." })
     }
 }
