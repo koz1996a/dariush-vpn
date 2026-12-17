@@ -30,6 +30,22 @@ public:
     ~EnvScope() { if (attached) g_vm->DetachCurrentThread(); }
 };
 
+void notify_stopped() {
+    EnvScope scope;
+    if (!scope.env) return;
+    jobject service = nullptr;
+    {
+        std::lock_guard<std::mutex> lock(g_mutex);
+        if (g_service) service = scope.env->NewLocalRef(g_service);
+    }
+    if (!service) return;
+    jclass cls = scope.env->GetObjectClass(service);
+    jmethodID method = scope.env->GetMethodID(cls, "onNativeStopped", "()V");
+    if (method) scope.env->CallVoidMethod(service, method);
+    if (scope.env->ExceptionCheck()) scope.env->ExceptionClear();
+    scope.env->DeleteLocalRef(cls);
+    scope.env->DeleteLocalRef(service);
+}
 void notify_status(const std::string &message) {
     EnvScope scope;
     if (!scope.env) return;
@@ -264,6 +280,7 @@ Java_com_dariush_vpn_OpenVpnNative_nativeStart(JNIEnv *env, jclass, jstring prof
             }
         }
         client->stop();
+        notify_stopped();
         EnvScope scope;
         if (scope.env) {
             std::lock_guard<std::mutex> guard(g_mutex);
