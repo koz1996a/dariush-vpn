@@ -1,594 +1,573 @@
 {
   "source": "https://www.vpngate.net/en/",
-  "updated_utc": "2026-12-17T01:20:04.574535+00:00",
+  "updated_utc": "2026-12-17T07:19:31.148286+00:00",
   "servers": [
-    {
-      "host": "public-vpn-71.opengw.net",
-      "port": 443,
-      "country": "Japan",
-      "throughputMbps": 397.78,
-      "sessions": 94
-    },
     {
       "host": "public-vpn-160.opengw.net",
       "port": 443,
       "country": "Japan",
-      "throughputMbps": 255.04,
-      "sessions": 147
+      "throughputMbps": 296.28,
+      "sessions": 179
+    },
+    {
+      "host": "public-vpn-71.opengw.net",
+      "port": 443,
+      "country": "Japan",
+      "throughputMbps": 319.92,
+      "sessions": 104
     },
     {
       "host": "public-vpn-185.opengw.net",
       "port": 443,
       "country": "Japan",
-      "throughputMbps": 578.45,
-      "sessions": 117
+      "throughputMbps": 519.97,
+      "sessions": 145
     },
     {
       "host": "public-vpn-133.opengw.net",
       "port": 443,
       "country": "Japan",
-      "throughputMbps": 300.19,
-      "sessions": 96
+      "throughputMbps": 314.13,
+      "sessions": 114
     },
     {
       "host": "public-vpn-182.opengw.net",
       "port": 443,
       "country": "Japan",
-      "throughputMbps": 1228.68,
-      "sessions": 175
+      "throughputMbps": 995.2,
+      "sessions": 163
     },
     {
-      "host": "public-vpn-235.opengw.net",
+      "host": "vpn863806502.opengw.net",
       "port": 443,
-      "country": "Japan",
-      "throughputMbps": 333.34,
-      "sessions": 86
+      "country": "United States",
+      "throughputMbps": 356.82,
+      "sessions": 112
     },
     {
       "host": "public-vpn-198.opengw.net",
       "port": 443,
       "country": "Japan",
-      "throughputMbps": 1148.57,
-      "sessions": 175
+      "throughputMbps": 1031.99,
+      "sessions": 183
+    },
+    {
+      "host": "public-vpn-235.opengw.net",
+      "port": 443,
+      "country": "Japan",
+      "throughputMbps": 317.16,
+      "sessions": 79
     },
     {
       "host": "public-vpn-196.opengw.net",
       "port": 443,
       "country": "Japan",
-      "throughputMbps": 578.51,
-      "sessions": 61
+      "throughputMbps": 523.24,
+      "sessions": 63
     },
     {
       "host": "public-vpn-105.opengw.net",
       "port": 443,
       "country": "Japan",
-      "throughputMbps": 715.39,
-      "sessions": 102
+      "throughputMbps": 641.65,
+      "sessions": 113
     },
     {
       "host": "public-vpn-53.opengw.net",
       "port": 443,
       "country": "Japan",
-      "throughputMbps": 315.65,
-      "sessions": 13
+      "throughputMbps": 276.54,
+      "sessions": 14
     },
     {
       "host": "public-vpn-201.opengw.net",
       "port": 443,
       "country": "Japan",
-      "throughputMbps": 275.65,
-      "sessions": 106
+      "throughputMbps": 284.04,
+      "sessions": 101
     },
     {
       "host": "public-vpn-81.opengw.net",
       "port": 443,
       "country": "Japan",
-      "throughputMbps": 323.38,
-      "sessions": 79
-    },
-    {
-      "host": "vpn801875041.opengw.net",
-      "port": 443,
-      "country": "United States",
-      "throughputMbps": 246.22,
-      "sessions": 2
+      "throughputMbps": 287.33,
+      "sessions": 99
     },
     {
       "host": "public-vpn-219.opengw.net",
       "port": 443,
       "country": "Japan",
-      "throughputMbps": 382.74,
-      "sessions": 218
+      "throughputMbps": 357.37,
+      "sessions": 282
     },
     {
       "host": "public-vpn-79.opengw.net",
       "port": 443,
       "country": "Japan",
-      "throughputMbps": 336.78,
-      "sessions": 66
-    },
-    {
-      "host": "vpn584377130.opengw.net",
-      "port": 443,
-      "country": "Japan",
-      "throughputMbps": 95.33,
-      "sessions": 42
-    },
-    {
-      "host": "vpn842914014.opengw.net",
-      "port": 443,
-      "country": "Viet Nam",
-      "throughputMbps": 76.71,
-      "sessions": 104
-    },
-    {
-      "host": "vpn178239969.opengw.net",
-      "port": 443,
-      "country": "Viet Nam",
-      "throughputMbps": 123.34,
-      "sessions": 91
-    },
-    {
-      "host": "vpn802629635.opengw.net",
-      "port": 443,
-      "country": "Korea Republic of",
-      "throughputMbps": 335.01,
-      "sessions": 86
-    },
-    {
-      "host": "vpn326464611.opengw.net",
-      "port": 443,
-      "country": "Korea Republic of",
-      "throughputMbps": 65.71,
+      "throughputMbps": 262.76,
       "sessions": 82
     },
     {
-      "host": "vpn813440287.opengw.net",
+      "host": "vpn919050053.opengw.net",
+      "port": 443,
+      "country": "Malaysia",
+      "throughputMbps": 733.81,
+      "sessions": 61
+    },
+    {
+      "host": "vpn641209777.opengw.net",
       "port": 443,
       "country": "Korea Republic of",
-      "throughputMbps": 720.07,
-      "sessions": 57
+      "throughputMbps": 70.24,
+      "sessions": 80
     },
     {
-      "host": "vpn289683841.opengw.net",
+      "host": "vpn231490477.opengw.net",
       "port": 443,
       "country": "Korea Republic of",
-      "throughputMbps": 200.87,
-      "sessions": 87
+      "throughputMbps": 177.7,
+      "sessions": 102
     },
     {
-      "host": "vpn192397778.opengw.net",
-      "port": 443,
-      "country": "Myanmar",
-      "throughputMbps": 136.64,
-      "sessions": 18
-    },
-    {
-      "host": "laud.opengw.net",
+      "host": "vpn413896691.opengw.net",
       "port": 443,
       "country": "Japan",
-      "throughputMbps": 200.44,
-      "sessions": 171
+      "throughputMbps": 806.45,
+      "sessions": 85
+    },
+    {
+      "host": "vpn564748125.opengw.net",
+      "port": 443,
+      "country": "Japan",
+      "throughputMbps": 543.61,
+      "sessions": 36
+    },
+    {
+      "host": "vpn619352566.opengw.net",
+      "port": 443,
+      "country": "Japan",
+      "throughputMbps": 369.26,
+      "sessions": 111
+    },
+    {
+      "host": "vpn535457630.opengw.net",
+      "port": 443,
+      "country": "Korea Republic of",
+      "throughputMbps": 77.86,
+      "sessions": 84
     },
     {
       "host": "opengw.opengw.net",
       "port": 443,
       "country": "Romania",
-      "throughputMbps": 545.84,
-      "sessions": 185
+      "throughputMbps": 524.35,
+      "sessions": 174
     },
     {
-      "host": "vpn110060260.opengw.net",
+      "host": "laud.opengw.net",
       "port": 443,
       "country": "Japan",
-      "throughputMbps": 193.37,
-      "sessions": 77
+      "throughputMbps": 165.59,
+      "sessions": 175
     },
     {
-      "host": "vpn142898473.opengw.net",
+      "host": "vpn630461743.opengw.net",
+      "port": 443,
+      "country": "Japan",
+      "throughputMbps": 937.64,
+      "sessions": 97
+    },
+    {
+      "host": "vpn421481264.opengw.net",
+      "port": 443,
+      "country": "Russian Federation",
+      "throughputMbps": 125.12,
+      "sessions": 10
+    },
+    {
+      "host": "vpn917723222.opengw.net",
       "port": 443,
       "country": "Korea Republic of",
-      "throughputMbps": 154.75,
-      "sessions": 65
+      "throughputMbps": 65.85,
+      "sessions": 92
     },
     {
       "host": "public-vpn-257.opengw.net",
       "port": 443,
       "country": "Japan",
-      "throughputMbps": 717.49,
-      "sessions": 130
+      "throughputMbps": 619.7,
+      "sessions": 126
     },
     {
-      "host": "vpn279190265.opengw.net",
-      "port": 443,
-      "country": "Viet Nam",
-      "throughputMbps": 100.54,
-      "sessions": 46
-    },
-    {
-      "host": "vpn195809939.opengw.net",
-      "port": 443,
-      "country": "Korea Republic of",
-      "throughputMbps": 337.68,
-      "sessions": 81
-    },
-    {
-      "host": "vpn578398512.opengw.net",
-      "port": 443,
-      "country": "Korea Republic of",
-      "throughputMbps": 85.47,
-      "sessions": 69
-    },
-    {
-      "host": "vpn982262633.opengw.net",
-      "port": 443,
-      "country": "Viet Nam",
-      "throughputMbps": 181.23,
-      "sessions": 103
-    },
-    {
-      "host": "snmarron.opengw.net",
-      "port": 443,
-      "country": "France",
-      "throughputMbps": 0.0,
-      "sessions": 20
-    },
-    {
-      "host": "vpn324264097.opengw.net",
+      "host": "vpn567810523.opengw.net",
       "port": 443,
       "country": "Japan",
-      "throughputMbps": 351.05,
-      "sessions": 69
+      "throughputMbps": 57.41,
+      "sessions": 88
     },
     {
-      "host": "vpn230595185.opengw.net",
+      "host": "vpn742486003.opengw.net",
       "port": 443,
       "country": "Korea Republic of",
-      "throughputMbps": 143.5,
-      "sessions": 37
+      "throughputMbps": 77.18,
+      "sessions": 77
     },
     {
-      "host": "vpn388409291.opengw.net",
+      "host": "vpn570604960.opengw.net",
       "port": 443,
       "country": "Japan",
-      "throughputMbps": 369.57,
-      "sessions": 45
+      "throughputMbps": 11.55,
+      "sessions": 70
     },
     {
-      "host": "vpn195786351.opengw.net",
+      "host": "vpn954065459.opengw.net",
+      "port": 443,
+      "country": "Korea Republic of",
+      "throughputMbps": 91.13,
+      "sessions": 61
+    },
+    {
+      "host": "vpn807573737.opengw.net",
+      "port": 443,
+      "country": "Korea Republic of",
+      "throughputMbps": 86.94,
+      "sessions": 19
+    },
+    {
+      "host": "vpn402080134.opengw.net",
       "port": 443,
       "country": "Japan",
-      "throughputMbps": 465.16,
-      "sessions": 16
-    },
-    {
-      "host": "vpn191032110.opengw.net",
-      "port": 443,
-      "country": "Korea Republic of",
-      "throughputMbps": 332.42,
-      "sessions": 66
-    },
-    {
-      "host": "vpn778629300.opengw.net",
-      "port": 443,
-      "country": "Korea Republic of",
-      "throughputMbps": 82.36,
-      "sessions": 55
-    },
-    {
-      "host": "vpn390470085.opengw.net",
-      "port": 443,
-      "country": "Korea Republic of",
-      "throughputMbps": 201.75,
-      "sessions": 28
-    },
-    {
-      "host": "vpn305557583.opengw.net",
-      "port": 443,
-      "country": "Korea Republic of",
-      "throughputMbps": 91.82,
-      "sessions": 29
-    },
-    {
-      "host": "vpn500578298.opengw.net",
-      "port": 443,
-      "country": "Japan",
-      "throughputMbps": 376.62,
-      "sessions": 90
-    },
-    {
-      "host": "vpn809278086.opengw.net",
-      "port": 443,
-      "country": "Viet Nam",
-      "throughputMbps": 109.91,
-      "sessions": 20
-    },
-    {
-      "host": "vpn922312929.opengw.net",
-      "port": 443,
-      "country": "Viet Nam",
-      "throughputMbps": 590.47,
-      "sessions": 132
-    },
-    {
-      "host": "vpn681745542.opengw.net",
-      "port": 443,
-      "country": "Japan",
-      "throughputMbps": 845.03,
-      "sessions": 78
-    },
-    {
-      "host": "vpn398540356.opengw.net",
-      "port": 443,
-      "country": "Korea Republic of",
-      "throughputMbps": 34.26,
-      "sessions": 33
-    },
-    {
-      "host": "vpn143803283.opengw.net",
-      "port": 443,
-      "country": "Japan",
-      "throughputMbps": 304.07,
-      "sessions": 12
-    },
-    {
-      "host": "vpn516642203.opengw.net",
-      "port": 443,
-      "country": "Viet Nam",
-      "throughputMbps": 68.55,
-      "sessions": 24
-    },
-    {
-      "host": "vpn665155582.opengw.net",
-      "port": 443,
-      "country": "Viet Nam",
-      "throughputMbps": 114.22,
-      "sessions": 27
-    },
-    {
-      "host": "vpn758610310.opengw.net",
-      "port": 443,
-      "country": "Japan",
-      "throughputMbps": 91.96,
-      "sessions": 41
-    },
-    {
-      "host": "vpn994425901.opengw.net",
-      "port": 443,
-      "country": "Korea Republic of",
-      "throughputMbps": 223.4,
-      "sessions": 41
-    },
-    {
-      "host": "vpn395487633.opengw.net",
-      "port": 443,
-      "country": "Japan",
-      "throughputMbps": 303.71,
-      "sessions": 0
-    },
-    {
-      "host": "vpn317514449.opengw.net",
-      "port": 443,
-      "country": "Korea Republic of",
-      "throughputMbps": 244.78,
-      "sessions": 74
-    },
-    {
-      "host": "vpn233023105.opengw.net",
-      "port": 443,
-      "country": "Ukraine",
-      "throughputMbps": 119.64,
-      "sessions": 17
-    },
-    {
-      "host": "vpn170850296.opengw.net",
-      "port": 443,
-      "country": "Japan",
-      "throughputMbps": 84.25,
-      "sessions": 31
-    },
-    {
-      "host": "vpn981288372.opengw.net",
-      "port": 443,
-      "country": "Japan",
-      "throughputMbps": 225.77,
-      "sessions": 23
-    },
-    {
-      "host": "vpn208553454.opengw.net",
-      "port": 443,
-      "country": "Korea Republic of",
-      "throughputMbps": 692.93,
-      "sessions": 52
-    },
-    {
-      "host": "vpn370723894.opengw.net",
-      "port": 443,
-      "country": "Korea Republic of",
-      "throughputMbps": 379.31,
-      "sessions": 47
-    },
-    {
-      "host": "vpn654766042.opengw.net",
-      "port": 443,
-      "country": "Korea Republic of",
-      "throughputMbps": 407.04,
+      "throughputMbps": 120.03,
       "sessions": 13
     },
     {
-      "host": "vpn225026703.opengw.net",
+      "host": "vpn386189651.opengw.net",
       "port": 443,
       "country": "Korea Republic of",
-      "throughputMbps": 391.68,
-      "sessions": 22
+      "throughputMbps": 99.57,
+      "sessions": 23
     },
     {
-      "host": "vpn562993494.opengw.net",
-      "port": 443,
-      "country": "United States",
-      "throughputMbps": 79.9,
-      "sessions": 65
-    },
-    {
-      "host": "vpn128294131.opengw.net",
+      "host": "vpn917497474.opengw.net",
       "port": 443,
       "country": "Korea Republic of",
-      "throughputMbps": 43.03,
-      "sessions": 31
-    },
-    {
-      "host": "vpn770383715.opengw.net",
-      "port": 443,
-      "country": "Korea Republic of",
-      "throughputMbps": 81.09,
-      "sessions": 43
-    },
-    {
-      "host": "vpn184169581.opengw.net",
-      "port": 443,
-      "country": "Japan",
-      "throughputMbps": 667.97,
-      "sessions": 38
-    },
-    {
-      "host": "vpn745346330.opengw.net",
-      "port": 443,
-      "country": "Korea Republic of",
-      "throughputMbps": 330.61,
-      "sessions": 42
-    },
-    {
-      "host": "vpn167719151.opengw.net",
-      "port": 443,
-      "country": "Russian Federation",
-      "throughputMbps": 52.9,
+      "throughputMbps": 84.55,
       "sessions": 0
     },
     {
-      "host": "vpn404729389.opengw.net",
+      "host": "vpn636302065.opengw.net",
+      "port": 443,
+      "country": "France",
+      "throughputMbps": 212.15,
+      "sessions": 81
+    },
+    {
+      "host": "vpn398717146.opengw.net",
+      "port": 443,
+      "country": "Japan",
+      "throughputMbps": 282.15,
+      "sessions": 57
+    },
+    {
+      "host": "vpn911251431.opengw.net",
+      "port": 443,
+      "country": "Japan",
+      "throughputMbps": 594.39,
+      "sessions": 111
+    },
+    {
+      "host": "vpn579932260.opengw.net",
+      "port": 443,
+      "country": "Japan",
+      "throughputMbps": 189.54,
+      "sessions": 87
+    },
+    {
+      "host": "vpn582729051.opengw.net",
+      "port": 443,
+      "country": "Japan",
+      "throughputMbps": 444.41,
+      "sessions": 66
+    },
+    {
+      "host": "vpn550739592.opengw.net",
+      "port": 443,
+      "country": "Japan",
+      "throughputMbps": 117.39,
+      "sessions": 24
+    },
+    {
+      "host": "vpn492098027.opengw.net",
+      "port": 443,
+      "country": "Japan",
+      "throughputMbps": 770.55,
+      "sessions": 52
+    },
+    {
+      "host": "vpn598518825.opengw.net",
+      "port": 443,
+      "country": "Japan",
+      "throughputMbps": 87.3,
+      "sessions": 33
+    },
+    {
+      "host": "vpn823585109.opengw.net",
+      "port": 443,
+      "country": "Japan",
+      "throughputMbps": 17.31,
+      "sessions": 49
+    },
+    {
+      "host": "vpn675037040.opengw.net",
+      "port": 443,
+      "country": "Japan",
+      "throughputMbps": 764.24,
+      "sessions": 43
+    },
+    {
+      "host": "vpn386813367.opengw.net",
       "port": 443,
       "country": "Korea Republic of",
-      "throughputMbps": 782.93,
+      "throughputMbps": 423.62,
       "sessions": 32
     },
     {
-      "host": "vpn162564554.opengw.net",
+      "host": "vpn553734099.opengw.net",
       "port": 443,
-      "country": "Russian Federation",
-      "throughputMbps": 53.09,
-      "sessions": 2
+      "country": "Japan",
+      "throughputMbps": 480.65,
+      "sessions": 33
     },
     {
-      "host": "vpn370364232.opengw.net",
+      "host": "vpn182009234.opengw.net",
+      "port": 443,
+      "country": "Japan",
+      "throughputMbps": 80.75,
+      "sessions": 18
+    },
+    {
+      "host": "vpn239222670.opengw.net",
+      "port": 443,
+      "country": "Korea Republic of",
+      "throughputMbps": 503.95,
+      "sessions": 34
+    },
+    {
+      "host": "vpn862424028.opengw.net",
+      "port": 443,
+      "country": "Viet Nam",
+      "throughputMbps": 103.04,
+      "sessions": 26
+    },
+    {
+      "host": "vpn187374041.opengw.net",
+      "port": 443,
+      "country": "Korea Republic of",
+      "throughputMbps": 602.86,
+      "sessions": 40
+    },
+    {
+      "host": "vpn638006218.opengw.net",
+      "port": 443,
+      "country": "Korea Republic of",
+      "throughputMbps": 147.27,
+      "sessions": 59
+    },
+    {
+      "host": "vpn987669245.opengw.net",
+      "port": 443,
+      "country": "Japan",
+      "throughputMbps": 761.49,
+      "sessions": 29
+    },
+    {
+      "host": "vpn885854988.opengw.net",
+      "port": 443,
+      "country": "Japan",
+      "throughputMbps": 75.01,
+      "sessions": 5
+    },
+    {
+      "host": "vpn942089580.opengw.net",
+      "port": 443,
+      "country": "Korea Republic of",
+      "throughputMbps": 283.11,
+      "sessions": 23
+    },
+    {
+      "host": "vpn305636738.opengw.net",
+      "port": 443,
+      "country": "Korea Republic of",
+      "throughputMbps": 91.66,
+      "sessions": 17
+    },
+    {
+      "host": "vpn579347997.opengw.net",
+      "port": 443,
+      "country": "Japan",
+      "throughputMbps": 709.5,
+      "sessions": 44
+    },
+    {
+      "host": "vpn834391119.opengw.net",
+      "port": 443,
+      "country": "Japan",
+      "throughputMbps": 229.92,
+      "sessions": 10
+    },
+    {
+      "host": "vpn859816429.opengw.net",
+      "port": 443,
+      "country": "Korea Republic of",
+      "throughputMbps": 480.81,
+      "sessions": 57
+    },
+    {
+      "host": "vpn540604030.opengw.net",
+      "port": 443,
+      "country": "Japan",
+      "throughputMbps": 74.36,
+      "sessions": 10
+    },
+    {
+      "host": "vpn520752344.opengw.net",
+      "port": 443,
+      "country": "Korea Republic of",
+      "throughputMbps": 45.86,
+      "sessions": 16
+    },
+    {
+      "host": "vpn265171772.opengw.net",
+      "port": 443,
+      "country": "Korea Republic of",
+      "throughputMbps": 919.56,
+      "sessions": 51
+    },
+    {
+      "host": "vpn311746592.opengw.net",
+      "port": 443,
+      "country": "United States",
+      "throughputMbps": 28.82,
+      "sessions": 86
+    },
+    {
+      "host": "vpn424473092.opengw.net",
       "port": 443,
       "country": "Russian Federation",
-      "throughputMbps": 78.58,
+      "throughputMbps": 57.51,
       "sessions": 0
     },
     {
-      "host": "vpn181699371.opengw.net",
-      "port": 443,
-      "country": "Tunisia",
-      "throughputMbps": 24.11,
-      "sessions": 0
-    },
-    {
-      "host": "vpn831566069.opengw.net",
+      "host": "vpn530323463.opengw.net",
       "port": 443,
       "country": "Korea Republic of",
-      "throughputMbps": 187.14,
-      "sessions": 36
+      "throughputMbps": 133.01,
+      "sessions": 11
     },
     {
-      "host": "vpn374515479.opengw.net",
-      "port": 443,
-      "country": "Japan",
-      "throughputMbps": 394.38,
-      "sessions": 76
-    },
-    {
-      "host": "vpn237594298.opengw.net",
-      "port": 443,
-      "country": "Japan",
-      "throughputMbps": 47.66,
-      "sessions": 30
-    },
-    {
-      "host": "vpn147616120.opengw.net",
-      "port": 443,
-      "country": "Japan",
-      "throughputMbps": 108.14,
-      "sessions": 43
-    },
-    {
-      "host": "vpn635273976.opengw.net",
-      "port": 443,
-      "country": "Japan",
-      "throughputMbps": 70.01,
-      "sessions": 74
-    },
-    {
-      "host": "vpn499585881.opengw.net",
-      "port": 443,
-      "country": "Croatia (LOCAL Name: Hrvatska)",
-      "throughputMbps": 129.78,
-      "sessions": 75
-    },
-    {
-      "host": "vpn760321007.opengw.net",
+      "host": "vpn464739503.opengw.net",
       "port": 443,
       "country": "Korea Republic of",
-      "throughputMbps": 239.54,
-      "sessions": 50
-    },
-    {
-      "host": "vpn269593454.opengw.net",
-      "port": 443,
-      "country": "Korea Republic of",
-      "throughputMbps": 352.36,
-      "sessions": 53
-    },
-    {
-      "host": "vpn150323799.opengw.net",
-      "port": 443,
-      "country": "Japan",
-      "throughputMbps": 8.96,
-      "sessions": 15
-    },
-    {
-      "host": "vpn338576803.opengw.net",
-      "port": 443,
-      "country": "Japan",
-      "throughputMbps": 215.23,
+      "throughputMbps": 65.43,
       "sessions": 21
     },
     {
-      "host": "vpn530053391.opengw.net",
+      "host": "vpn857346367.opengw.net",
       "port": 443,
       "country": "Korea Republic of",
-      "throughputMbps": 93.22,
-      "sessions": 31
+      "throughputMbps": 30.29,
+      "sessions": 17
     },
     {
-      "host": "vpn267032317.opengw.net",
+      "host": "vpn360576839.opengw.net",
       "port": 443,
-      "country": "Japan",
-      "throughputMbps": 153.37,
-      "sessions": 12
+      "country": "Korea Republic of",
+      "throughputMbps": 152.73,
+      "sessions": 35
     },
     {
-      "host": "vpn908806664.opengw.net",
+      "host": "vpn979287353.opengw.net",
       "port": 443,
       "country": "Russian Federation",
-      "throughputMbps": 11.36,
+      "throughputMbps": 172.87,
       "sessions": 2
     },
     {
-      "host": "vpn229586533.opengw.net",
+      "host": "vpn106198099.opengw.net",
+      "port": 443,
+      "country": "Korea Republic of",
+      "throughputMbps": 330.59,
+      "sessions": 24
+    },
+    {
+      "host": "vpn128353262.opengw.net",
+      "port": 443,
+      "country": "Korea Republic of",
+      "throughputMbps": 67.17,
+      "sessions": 35
+    },
+    {
+      "host": "vpn256502098.opengw.net",
+      "port": 443,
+      "country": "Korea Republic of",
+      "throughputMbps": 27.83,
+      "sessions": 13
+    },
+    {
+      "host": "vpn211445301.opengw.net",
+      "port": 443,
+      "country": "Korea Republic of",
+      "throughputMbps": 178.75,
+      "sessions": 0
+    },
+    {
+      "host": "vpn789087385.opengw.net",
       "port": 443,
       "country": "United States",
-      "throughputMbps": 380.76,
-      "sessions": 1
+      "throughputMbps": 196.51,
+      "sessions": 37
+    },
+    {
+      "host": "vpn170723006.opengw.net",
+      "port": 443,
+      "country": "Korea Republic of",
+      "throughputMbps": 93.66,
+      "sessions": 16
+    },
+    {
+      "host": "vpn621912399.opengw.net",
+      "port": 443,
+      "country": "Korea Republic of",
+      "throughputMbps": 78.63,
+      "sessions": 0
+    },
+    {
+      "host": "vpn388707733.opengw.net",
+      "port": 443,
+      "country": "Russian Federation",
+      "throughputMbps": 63.27,
+      "sessions": 8
+    },
+    {
+      "host": "vpn849758179.opengw.net",
+      "port": 443,
+      "country": "Russian Federation",
+      "throughputMbps": 59.72,
+      "sessions": 0
+    },
+    {
+      "host": "vpn397250750.opengw.net",
+      "port": 443,
+      "country": "Japan",
+      "throughputMbps": 430.71,
+      "sessions": 67
+    },
+    {
+      "host": "vpn385550111.opengw.net",
+      "port": 443,
+      "country": "Korea Republic of",
+      "throughputMbps": 101.44,
+      "sessions": 25
     }
   ]
 }
