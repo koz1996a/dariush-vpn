@@ -202,7 +202,7 @@ jstring to_java(JNIEnv *env, const std::string &value) { return env->NewStringUT
 
 } // namespace
 
-JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM *vm, void *) {
+extern "C" JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM *vm, void *) {
     g_vm = vm;
     return JNI_VERSION_1_6;
 }
