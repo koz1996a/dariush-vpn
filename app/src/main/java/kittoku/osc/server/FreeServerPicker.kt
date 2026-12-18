@@ -181,17 +181,11 @@ internal object FreeServerPicker {
             a.runOnUiThread {
                 if(a.isFinishing)return@runOnUiThread
                 if(results.isEmpty()) {
-                    val message = "سرورهای بررسی‌شده: ${candidates.size}
-" +
-                        "تلاش‌های SNI: ${candidates.size * SNI_HOSTS.distinct().size}
-" +
-                        "TLS Handshake موفق: ${tlsSuccess.get()}
-" +
-                        "گواهی نامنطبق با SNI: ${certMismatch.get()}
-" +
-                        "Handshake ناموفق/قطع اتصال: ${handshakeFailure.get()}
-
-" +
+                    val message = "سرورهای بررسی‌شده: ${candidates.size}\\n" +
+                        "تلاش‌های SNI: ${candidates.size * SNI_HOSTS.distinct().size}\\n" +
+                        "TLS Handshake موفق: ${tlsSuccess.get()}\\n" +
+                        "گواهی نامنطبق با SNI: ${certMismatch.get()}\\n" +
+                        "Handshake ناموفق/قطع اتصال: ${handshakeFailure.get()}\\n\\n" +
                         "نام سرور اصلی هم آزمایش شد. اگر TLS موفق باشد ولی گواهی نامنطبق باشد، ترکیب برای اتصال امن پیشنهاد نمی‌شود."
                     AlertDialog.Builder(a).setTitle("نتایج SNI: ناموفق")
                         .setMessage(message)
