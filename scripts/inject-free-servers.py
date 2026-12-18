@@ -176,9 +176,9 @@ if "internal fun startAutoSpeedMonitor()" not in service_text:
         autoSpeedJob = scope.launch {
             var slowRounds = 0
             while (true) {
-                delay(600_000L)
+                delay(90_000L)
                 if (!prefs.getBoolean("DARIUSH_AUTO_SWITCH_ENABLED", false)) break
-                if (System.currentTimeMillis() - prefs.getLong("DARIUSH_LAST_AUTO_SWITCH_AT", 0L) < 1_800_000L) continue
+                if (System.currentTimeMillis() - prefs.getLong("DARIUSH_LAST_AUTO_SWITCH_AT", 0L) < 300_000L) continue
                 val result = runCatching { AutoSpeedMonitor.check(this@SstpVpnService) }.getOrNull() ?: continue
                 if (result.bestMbps >= result.currentMbps * 1.4) {
                     slowRounds += 1
