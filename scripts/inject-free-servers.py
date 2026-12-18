@@ -209,6 +209,55 @@ if "internal fun startAutoSpeedMonitor()" not in service_text:
 """
     assert method_anchor in service_text, "SstpVpnService method anchor not found"
     service_text = service_text.replace(method_anchor, methods + method_anchor, 1)
+# Try the next ranked SSTP endpoint after a failed connection/reconnection.
+failover_method = """    private fun advanceDariushFailoverServer(): Boolean {
+        val raw = prefs.getString("DARIUSH_FAILOVER_SERVERS", null) ?: return true
+        val servers = runCatching {
+            val array = org.json.JSONArray(raw)
+            (0 until array.length()).mapNotNull { array.optString(it).takeIf { value -> value.contains(":") } }
+        }.getOrDefault(emptyList())
+        if (servers.isEmpty()) return true
+        val nextIndex = prefs.getInt("DARIUSH_FAILOVER_INDEX", 0) + 1
+        if (nextIndex >= servers.size) return false
+        val key = servers[nextIndex]
+        val port = key.substringAfterLast(':').toIntOrNull() ?: return false
+        val host = key.substringBeforeLast(':')
+        if (host.isBlank() || port !in 1..65535) return false
+        prefs.edit()
+            .putString("HOME_HOSTNAME", host)
+            .putString("SSL_PORT", port.toString())
+            .putBoolean("SSL_DO_USE_CUSTOM_SNI", false)
+            .putString("SSL_CUSTOM_SNI", "")
+            .putInt("DARIUSH_FAILOVER_INDEX", nextIndex)
+            .commit()
+        notifyMessage(
+            "اتصال به سرور قبلی ناموفق بود؛ تلاش با سرور بعدی: $host",
+            NOTIFICATION_RECONNECT_ID,
+            NOTIFICATION_RECONNECT_CHANNEL
+        )
+        return true
+    }
+
+"""
+if "private fun advanceDariushFailoverServer()" not in service_text:
+    service_text = service_text.replace(method_anchor, failover_method + method_anchor, 1)
+reconnect_anchor = """                delay(getIntPrefValue(OscPrefKey.RECONNECTION_INTERVAL, prefs) * 1000L)
+
+                initializeClient()"""
+reconnect_replacement = """                delay(getIntPrefValue(OscPrefKey.RECONNECTION_INTERVAL, prefs) * 1000L)
+
+                if (!advanceDariushFailoverServer()) {
+                    notifyError("تمام سرورهای آزمایش‌شده ناموفق بودند؛ فهرست را دوباره بررسی کن.")
+                    setRootState(false)
+                    close()
+                    return@launch
+                }
+
+                initializeClient()"""
+if "advanceDariushFailoverServer())" not in service_text:
+    assert reconnect_anchor in service_text, "SSTP reconnect insertion point missing"
+    service_text = service_text.replace(reconnect_anchor, reconnect_replacement, 1)
+
 service.write_text(service_text)
 
 controller = Path("engine/app/src/main/java/kittoku/osc/control/Controller.kt")
