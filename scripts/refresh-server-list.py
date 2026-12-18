@@ -7,6 +7,7 @@ from pathlib import Path
 
 VPN_GATE_URL = "https://www.vpngate.net/en/"
 F0RC3RUN_URL = "https://raw.githubusercontent.com/F0rc3Run/F0rc3Run/main/sstp-configs/sstp_with_country.txt"
+DELTA_URL = "https://raw.githubusercontent.com/Delta-Kronecker/Vpn-Gate/main/sstp_hosts.txt"
 HOST_RE = re.compile(r"(?i)^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+opengw\.net$")
 ENDPOINT_RE = re.compile(r"(?i)([a-z0-9](?:[a-z0-9.-]*[a-z0-9])?\.opengw\.net)(?::(\d{1,5}))?")
 
@@ -56,6 +57,15 @@ try:
 except Exception as exc:
     print("VPN Gate fetch failed: {}".format(exc), file=sys.stderr)
 
+# Delta-Kronecker is another cumulative VPN Gate collector/mirror.
+try:
+    for line in fetch(DELTA_URL).splitlines():
+        match = ENDPOINT_RE.search(line)
+        if match:
+            add(match.group(1), match.group(2), "Unknown", "delta-kronecker-mirror")
+except Exception as exc:
+    print("Delta-Kronecker feed failed: {}".format(exc), file=sys.stderr)
+
 # F0rc3Run is a collector/mirror, not an independent VPN network.
 try:
     for line in fetch(F0RC3RUN_URL).splitlines():
@@ -74,7 +84,8 @@ payload = {
     "source": VPN_GATE_URL,
     "feeds": [
         {"name": "VPN Gate", "url": VPN_GATE_URL, "kind": "primary"},
-        {"name": "F0rc3Run", "url": F0RC3RUN_URL, "kind": "collector-mirror"}
+        {"name": "F0rc3Run", "url": F0RC3RUN_URL, "kind": "collector-mirror"},
+        {"name": "Delta-Kronecker", "url": DELTA_URL, "kind": "collector-mirror"}
     ],
     "updated_utc": datetime.now(timezone.utc).isoformat(),
     "servers": list(servers.values())[:500]
