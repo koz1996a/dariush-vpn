@@ -123,3 +123,108 @@ if "android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" not in match.group(2):
     )
     text = text[:match.start(2)] + property_line + text[match.start(2):]
 manifest.write_text(text)
+
+
+# Install the automatic real-throughput monitor and its opt-in menu toggle.
+auto_source = Path("app/src/main/java/kittoku/osc/server/AutoSpeedMonitor.kt")
+auto_target = Path("engine/app/src/main/java/kittoku/osc/server/AutoSpeedMonitor.kt")
+auto_target.parent.mkdir(parents=True, exist_ok=True)
+shutil.copyfile(auto_source, auto_target)
+
+service = Path("engine/app/src/main/java/kittoku/osc/service/SstpVpnService.kt")
+service_text = service.read_text()
+service_import = "import kittoku.osc.server.AutoSpeedMonitor\\n"
+if service_import not in service_text:
+    anchor = "import kittoku.osc.control.LogWriter\\n"
+    assert anchor in service_text, "SstpVpnService import anchor not found"
+    service_text = service_text.replace(anchor, anchor + service_import, 1)
+field_anchor = "    private var jobReconnect: Job? = null\\n"
+if "private var autoSpeedJob: Job?" not in service_text:
+    assert field_anchor in service_text, "SstpVpnService job field anchor not found"
+    service_text = service_text.replace(field_anchor, field_anchor + "    private var autoSpeedJob: Job? = null\\n", 1)
+method_anchor = "    private fun setRootState(state: Boolean) {\\n"
+if "internal fun startAutoSpeedMonitor()" not in service_text:
+    methods = """    internal fun stopAutoSpeedMonitor() {
+        autoSpeedJob?.cancel()
+        autoSpeedJob = null
+    }
+
+    internal fun startAutoSpeedMonitor() {
+        if (!prefs.getBoolean("DARIUSH_AUTO_SWITCH_ENABLED", false)) return
+        stopAutoSpeedMonitor()
+        autoSpeedJob = scope.launch {
+            var slowRounds = 0
+            while (true) {
+                delay(600_000L)
+                if (!prefs.getBoolean("DARIUSH_AUTO_SWITCH_ENABLED", false)) break
+                val result = runCatching { AutoSpeedMonitor.check(this@SstpVpnService) }.getOrNull() ?: continue
+                if (result.bestMbps >= result.currentMbps * 1.4) {
+                    slowRounds += 1
+                } else {
+                    slowRounds = 0
+                }
+                if (slowRounds >= 2) {
+                    prefs.edit()
+                        .putString("HOME_HOSTNAME", result.bestHost)
+                        .putString("SSL_PORT", result.bestPort.toString())
+                        .apply()
+                    resetReconnectionLife(prefs)
+                    notifyMessage(
+                        "افت سرعت تأیید شد؛ انتقال به سرور بهتر",
+                        NOTIFICATION_RECONNECT_ID,
+                        NOTIFICATION_RECONNECT_CHANNEL
+                    )
+                    controller?.kill(true, null)
+                    break
+                }
+            }
+        }
+    }
+
+"""
+    assert method_anchor in service_text, "SstpVpnService method anchor not found"
+    service_text = service_text.replace(method_anchor, methods + method_anchor, 1)
+service.write_text(service_text)
+
+controller = Path("engine/app/src/main/java/kittoku/osc/control/Controller.kt")
+controller_text = controller.read_text()
+observer_anchor = "            observer = NetworkObserver(bridge)\\n"
+if "bridge.service.startAutoSpeedMonitor()" not in controller_text:
+    assert observer_anchor in controller_text, "Controller connected anchor not found"
+    controller_text = controller_text.replace(observer_anchor, observer_anchor + "            bridge.service.startAutoSpeedMonitor()\\n", 1)
+kill_anchor = "    internal fun kill(isReconnectionRequested: Boolean, cleanup: (suspend () -> Unit)?) {\\n"
+if "bridge.service.stopAutoSpeedMonitor()" not in controller_text:
+    assert kill_anchor in controller_text, "Controller kill anchor not found"
+    controller_text = controller_text.replace(kill_anchor, kill_anchor + "        bridge.service.stopAutoSpeedMonitor()\\n", 1)
+controller.write_text(controller_text)
+
+main = Path("engine/app/src/main/java/kittoku/osc/activity/MainActivity.kt")
+main_text = main.read_text()
+toggle_anchor = "            R.id.free_servers -> {\\n"
+if "R.id.auto_speed_switch ->" not in main_text:
+    assert toggle_anchor in main_text, "MainActivity free-server menu anchor not found"
+    toggle = """            R.id.auto_speed_switch -> {
+                val enabled = !prefs.getBoolean("DARIUSH_AUTO_SWITCH_ENABLED", false)
+                prefs.edit().putBoolean("DARIUSH_AUTO_SWITCH_ENABLED", enabled).apply()
+                Toast.makeText(
+                    this,
+                    if (enabled) "تعویض خودکار سرعت فعال شد؛ از اتصال بعدی اجرا می‌شود."
+                    else "تعویض خودکار سرعت غیرفعال شد.",
+                    Toast.LENGTH_LONG
+                ).show()
+            }
+
+"""
+    main_text = main_text.replace(toggle_anchor, toggle + toggle_anchor, 1)
+main.write_text(main_text)
+
+menu = Path("engine/app/src/main/res/menu/home_menu.xml")
+menu_text = menu.read_text()
+if "auto_speed_switch" not in menu_text:
+    assert "</menu>" in menu_text, "Home menu closing tag not found"
+    menu_text = menu_text.replace(
+        "</menu>",
+        '    <item android:id="@+id/auto_speed_switch" android:title="تعویض خودکار در افت سرعت" />\\n</menu>',
+        1
+    )
+menu.write_text(menu_text)
