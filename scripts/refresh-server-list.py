@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Refresh validated public SSTP relays from VPN Gate and a supplementary collector."""
+"""Refresh validated public SSTP relays from VPN Gate and supplementary collectors."""
 import json, re, sys, urllib.request
 from datetime import datetime, timezone
 from html import unescape
@@ -8,8 +8,8 @@ from pathlib import Path
 VPN_GATE_URL = "https://www.vpngate.net/en/"
 F0RC3RUN_URL = "https://raw.githubusercontent.com/F0rc3Run/F0rc3Run/main/sstp-configs/sstp_with_country.txt"
 DELTA_URL = "https://raw.githubusercontent.com/Delta-Kronecker/Vpn-Gate/main/sstp_hosts.txt"
-HOST_RE = re.compile(r"(?i)^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+opengw\.net$")
-ENDPOINT_RE = re.compile(r"(?i)([a-z0-9](?:[a-z0-9.-]*[a-z0-9])?\.opengw\.net)(?::(\d{1,5}))?")
+HOST_RE = re.compile(r"(?i)^(?=.{4,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}$")
+ENDPOINT_RE = re.compile(r"(?i)\b((?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,})(?::(\d{1,5}))?\b")
 
 def fetch(url):
     req = urllib.request.Request(url, headers={"User-Agent": "DariushVPN-ServerListBot/2.0", "Accept": "text/plain,text/html,*/*"})
@@ -27,7 +27,9 @@ def add(host, port, country, source, **metadata):
         port = int(port or 443)
     except (TypeError, ValueError):
         return
-    if not HOST_RE.fullmatch(host) or not 1 <= port <= 65535:
+    labels = host.split(".")
+    if (not HOST_RE.fullmatch(host) or host == "localhost" or host.endswith((".localhost", ".local"))
+            or all(label.isdigit() for label in labels) or not 1 <= port <= 65535):
         return
     key = "{}:{}".format(host, port)
     item = servers.setdefault(key, {"host": host, "port": port, "country": (country or "Unknown")[:50], "sources": []})
