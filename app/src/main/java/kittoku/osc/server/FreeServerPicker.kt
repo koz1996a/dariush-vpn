@@ -18,10 +18,16 @@ import java.util.concurrent.TimeUnit
 
 internal object FreeServerPicker {
     private const val FAV = "DARIUSH_SSTP_FAVORITES"
-    // Accept valid relay names under the exact opengw.net suffix; vpnNNN hosts are valid too.
-    private fun isPublicHost(host: String): Boolean =
-        Regex("""(?i)^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*\.opengw\.net$""")
-            .matches(host.trim().trimEnd('.'))
+    // Accept syntactically valid public DNS names from any domain; no provider suffix allowlist.
+    private fun isValidHost(host: String): Boolean {
+        val value = host.trim().trimEnd('.').lowercase(Locale.ROOT)
+        if (value.length !in 4..253 || !value.contains('.')) return false
+        if (value == "localhost" || value.endsWith(".localhost") || value.endsWith(".local")) return false
+        if (value.matches(Regex("""\\d{1,3}(?:\\.\\d{1,3}){3}"""))) return false
+        val labels = value.split(".")
+        if (labels.any { it.isEmpty() || it.length > 63 || !it.matches(Regex("""(?i)[a-z0-9](?:[a-z0-9-]*[a-z0-9])?""")) }) return false
+        return labels.last().length >= 2 && labels.last().all { it.isLetter() }
+    }
     private val SNI_HOSTS = listOf(
         "hcaptcha.com",
         "www.sciencedirect.com",
@@ -81,7 +87,7 @@ internal object FreeServerPicker {
             val candidates=saved.mapNotNull { key ->
                 val port=key.substringAfterLast(':',"").toIntOrNull() ?: return@mapNotNull null
                 val host=key.substringBeforeLast(':')
-                if(host.isBlank() || !isPublicHost(host)) null else Server("★",host,port)
+                if(host.isBlank() || !isValidHost(host)) null else Server("★",host,port)
             }
             val live=probe(candidates)
             p.edit().putStringSet(FAV,live.map{it.key}.toSet()).apply()
@@ -268,7 +274,7 @@ internal object FreeServerPicker {
                     val item = array.optJSONObject(index) ?: return@mapNotNull null
                     val host = item.optString("host").trim()
                     val port = item.optInt("port", 443)
-                    if (host.isBlank() || !isPublicHost(host) || !host.endsWith(".opengw.net") || port !in 1..65535) null
+                    if (host.isBlank() || !isValidHost(host) || port !in 1..65535) null
                     else Server(
                         item.optString("country", "نامشخص"), host, port,
                         throughputMbps = item.optDouble("throughputMbps", 0.0).takeIf { it > 0.0 },
@@ -301,7 +307,7 @@ internal object FreeServerPicker {
             }
             val rows=Regex("""<tr\b[^>]*>(.*?)</tr>""",setOf(RegexOption.IGNORE_CASE,RegexOption.DOT_MATCHES_ALL))
             val cells=Regex("""<td\b[^>]*>(.*?)</td>""",setOf(RegexOption.IGNORE_CASE,RegexOption.DOT_MATCHES_ALL))
-            val hostRe=Regex("""(?i)(?:https?://)?([a-z0-9](?:[a-z0-9.-]*[a-z0-9])?\.opengw\.net)(?::(\d{1,5}))?""")
+            val hostRe=Regex("""(?i)\b((?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,})(?::(\d{1,5}))?\b""")
             fun clean(x:String)=Regex("<[^>]+>").replace(x," ").replace("&nbsp;"," ").trim()
             val parsed=rows.findAll(html).mapNotNull { row ->
                 val raw=row.groupValues[1]
@@ -312,7 +318,7 @@ internal object FreeServerPicker {
                 } else raw
                 val match=hostRe.find(source) ?: return@mapNotNull null
                 val port=match.groupValues[2].toIntOrNull() ?: 443
-                if(port !in 1..65535 || !isPublicHost(match.groupValues[1]))return@mapNotNull null
+                if(port !in 1..65535 || !isValidHost(match.groupValues[1]))return@mapNotNull null
                 val country=cells.findAll(raw).map{clean(it.groupValues[1])}.firstOrNull{it.length in 2..40 && it.none(Char::isDigit)} ?: "نامشخص"
                 val throughput=Regex("""([\d,.]+)\s*Mbps""",RegexOption.IGNORE_CASE).find(raw)?.groupValues?.get(1)?.replace(",","")?.toDoubleOrNull()
                 val sessions=Regex("""([\d,]+)\s*sessions""",RegexOption.IGNORE_CASE).find(raw)?.groupValues?.get(1)?.replace(",","")?.toIntOrNull()
@@ -321,7 +327,7 @@ internal object FreeServerPicker {
             }.toList()
             val fallback=if(gate || parsed.isNotEmpty()) emptyList() else hostRe.findAll(html).mapNotNull{
                 val port=it.groupValues[2].toIntOrNull()?:443
-                if(port in 1..65535 && isPublicHost(it.groupValues[1]))Server("نامشخص",it.groupValues[1],port) else null
+                if(port in 1..65535 && isValidHost(it.groupValues[1]))Server("نامشخص",it.groupValues[1],port) else null
             }.toList()
             val servers=(parsed+fallback).distinctBy{it.key}.take(100)
             if(servers.isNotEmpty()) return servers
