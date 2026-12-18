@@ -19,7 +19,10 @@ import java.util.concurrent.TimeUnit
 internal object FreeServerPicker {
     private const val FAV = "DARIUSH_SSTP_FAVORITES"
     // Accept syntactically valid public DNS names from any domain; no provider suffix allowlist.
-    // Keep only SSTP endpoints whose hostname explicitly contains the word "public".\n    private fun isPublicServer(host: String): Boolean = host.contains("public", ignoreCase = true)\n\n    private fun isValidHost(host: String): Boolean {
+    // Keep only SSTP endpoints whose hostname explicitly contains the word "public".
+    private fun isPublicServer(host: String): Boolean = host.contains("public", ignoreCase = true)
+
+    private fun isValidHost(host: String): Boolean {
         val value = host.trim().trimEnd('.').lowercase(Locale.ROOT)
         if (value.length !in 4..253 || !value.contains('.')) return false
         if (value == "localhost" || value.endsWith(".localhost") || value.endsWith(".local")) return false
@@ -178,11 +181,17 @@ internal object FreeServerPicker {
             a.runOnUiThread {
                 if(a.isFinishing)return@runOnUiThread
                 if(results.isEmpty()) {
-                    val message = "سرورهای بررسی‌شده: ${candidates.size}\n" +
-                        "تلاش‌های SNI: ${candidates.size * SNI_HOSTS.distinct().size}\n" +
-                        "TLS Handshake موفق: ${tlsSuccess.get()}\n" +
-                        "گواهی نامنطبق با SNI: ${certMismatch.get()}\n" +
-                        "Handshake ناموفق/قطع اتصال: ${handshakeFailure.get()}\n\n" +
+                    val message = "سرورهای بررسی‌شده: ${candidates.size}
+" +
+                        "تلاش‌های SNI: ${candidates.size * SNI_HOSTS.distinct().size}
+" +
+                        "TLS Handshake موفق: ${tlsSuccess.get()}
+" +
+                        "گواهی نامنطبق با SNI: ${certMismatch.get()}
+" +
+                        "Handshake ناموفق/قطع اتصال: ${handshakeFailure.get()}
+
+" +
                         "نام سرور اصلی هم آزمایش شد. اگر TLS موفق باشد ولی گواهی نامنطبق باشد، ترکیب برای اتصال امن پیشنهاد نمی‌شود."
                     AlertDialog.Builder(a).setTitle("نتایج SNI: ناموفق")
                         .setMessage(message)
