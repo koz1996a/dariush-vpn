@@ -72,8 +72,8 @@ if "R.id.free_servers ->" not in text:
     text = text.replace(anchor, replacement, 1)
 if "R.id.test_vpn_speed ->" not in text:
     free_start = text.index("            R.id.free_servers -> {")
-    free_end = text.index("\\n            }", free_start) + len("\\n            }")
-    text = text[:free_end] + "\\n            R.id.test_vpn_speed -> VpnSpeedTester.run(this)" + text[free_end:]
+    free_end = text.index("\n            }", free_start) + len("\n            }")
+    text = text[:free_end] + "\n            R.id.test_vpn_speed -> VpnSpeedTester.run(this)" + text[free_end:]
 # Capture the next fatal exception and show it on the next app launch.
 activity_anchor = "        super.onCreate(savedInstanceState)\n"
 assert activity_anchor in text, "MainActivity onCreate anchor not found"
