@@ -1,4 +1,5 @@
 name: Build Dariush VPN APK
+# Dariush SSTP Android build
 # Build trigger: validate the latest public-only SSTP server filter.
 
 on:
