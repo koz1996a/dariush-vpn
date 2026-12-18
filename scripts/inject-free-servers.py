@@ -38,7 +38,7 @@ main = Path("engine/app/src/main/java/kittoku/osc/activity/MainActivity.kt")
 text = main.read_text()
 anchor = "import kittoku.osc.preference.OscPrefKey\n"
 anchor = "import kittoku.osc.preference.OscPrefKey\n"
-service_imports = "import kittoku.osc.service.ACTION_VPN_CONNECT\\nimport kittoku.osc.service.SstpVpnService\\n"
+service_imports = "import kittoku.osc.service.ACTION_VPN_CONNECT\nimport kittoku.osc.service.SstpVpnService\n"
 if "import kittoku.osc.service.ACTION_VPN_CONNECT" not in text:
     text = text.replace(anchor, anchor + service_imports, 1)
 assert anchor in text, "MainActivity import anchor not found"
