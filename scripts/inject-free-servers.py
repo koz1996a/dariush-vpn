@@ -133,16 +133,16 @@ shutil.copyfile(auto_source, auto_target)
 
 service = Path("engine/app/src/main/java/kittoku/osc/service/SstpVpnService.kt")
 service_text = service.read_text()
-service_import = "import kittoku.osc.server.AutoSpeedMonitor\\n"
+service_import = "import kittoku.osc.server.AutoSpeedMonitor\n"
 if service_import not in service_text:
-    anchor = "import kittoku.osc.control.LogWriter\\n"
+    anchor = "import kittoku.osc.control.LogWriter\n"
     assert anchor in service_text, "SstpVpnService import anchor not found"
     service_text = service_text.replace(anchor, anchor + service_import, 1)
-field_anchor = "    private var jobReconnect: Job? = null\\n"
+field_anchor = "    private var jobReconnect: Job? = null\n"
 if "private var autoSpeedJob: Job?" not in service_text:
     assert field_anchor in service_text, "SstpVpnService job field anchor not found"
-    service_text = service_text.replace(field_anchor, field_anchor + "    private var autoSpeedJob: Job? = null\\n", 1)
-method_anchor = "    private fun setRootState(state: Boolean) {\\n"
+    service_text = service_text.replace(field_anchor, field_anchor + "    private var autoSpeedJob: Job? = null\n", 1)
+method_anchor = "    private fun setRootState(state: Boolean) {\n"
 if "internal fun startAutoSpeedMonitor()" not in service_text:
     methods = """    internal fun stopAutoSpeedMonitor() {
         autoSpeedJob?.cancel()
@@ -188,19 +188,19 @@ service.write_text(service_text)
 
 controller = Path("engine/app/src/main/java/kittoku/osc/control/Controller.kt")
 controller_text = controller.read_text()
-observer_anchor = "            observer = NetworkObserver(bridge)\\n"
+observer_anchor = "            observer = NetworkObserver(bridge)\n"
 if "bridge.service.startAutoSpeedMonitor()" not in controller_text:
     assert observer_anchor in controller_text, "Controller connected anchor not found"
-    controller_text = controller_text.replace(observer_anchor, observer_anchor + "            bridge.service.startAutoSpeedMonitor()\\n", 1)
-kill_anchor = "    internal fun kill(isReconnectionRequested: Boolean, cleanup: (suspend () -> Unit)?) {\\n"
+    controller_text = controller_text.replace(observer_anchor, observer_anchor + "            bridge.service.startAutoSpeedMonitor()\n", 1)
+kill_anchor = "    internal fun kill(isReconnectionRequested: Boolean, cleanup: (suspend () -> Unit)?) {\n"
 if "bridge.service.stopAutoSpeedMonitor()" not in controller_text:
     assert kill_anchor in controller_text, "Controller kill anchor not found"
-    controller_text = controller_text.replace(kill_anchor, kill_anchor + "        bridge.service.stopAutoSpeedMonitor()\\n", 1)
+    controller_text = controller_text.replace(kill_anchor, kill_anchor + "        bridge.service.stopAutoSpeedMonitor()\n", 1)
 controller.write_text(controller_text)
 
 main = Path("engine/app/src/main/java/kittoku/osc/activity/MainActivity.kt")
 main_text = main.read_text()
-toggle_anchor = "            R.id.free_servers -> {\\n"
+toggle_anchor = "            R.id.free_servers -> {\n"
 if "R.id.auto_speed_switch ->" not in main_text:
     assert toggle_anchor in main_text, "MainActivity free-server menu anchor not found"
     toggle = """            R.id.auto_speed_switch -> {
@@ -224,7 +224,7 @@ if "auto_speed_switch" not in menu_text:
     assert "</menu>" in menu_text, "Home menu closing tag not found"
     menu_text = menu_text.replace(
         "</menu>",
-        '    <item android:id="@+id/auto_speed_switch" android:title="تعویض خودکار در افت سرعت" />\\n</menu>',
+        '    <item android:id="@+id/auto_speed_switch" android:title="تعویض خودکار در افت سرعت" />\n</menu>',
         1
     )
 menu.write_text(menu_text)
