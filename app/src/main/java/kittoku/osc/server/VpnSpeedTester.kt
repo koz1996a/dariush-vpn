@@ -40,9 +40,9 @@ internal object VpnSpeedTester {
             return
         }
 
-        Toast.makeText(activity, "تست چندمرحله‌ای VPN آغاز شد؛ حدود 640KB مصرف می‌شود.", Toast.LENGTH_LONG).show()
+        Toast.makeText(activity, "تست چندمرحله‌ای VPN آغاز شد؛ حدود 2.5MB مصرف می‌شود.", Toast.LENGTH_LONG).show()
         Thread {
-            val result = runCatching { measure(network) }
+            val result = runCatching { measure(network, activity) }
             activity.runOnUiThread {
                 if (activity.isFinishing) return@runOnUiThread
                 val message = result.getOrElse { "تست ناموفق: ${it.message ?: it.javaClass.simpleName}" }
@@ -104,7 +104,7 @@ internal object VpnSpeedTester {
         }
     }
 
-    private fun measure(network: Network): String {
+    private fun measure(network: Network, activity: Activity): String {
         val samples = (1..SAMPLE_COUNT).map { measureStages(network) }
         val dns = median(samples.map { it.dnsMs })
         val tcp = median(samples.map { it.tcpMs })
