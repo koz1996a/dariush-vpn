@@ -234,17 +234,32 @@ internal object FreeServerPicker {
             input.distinctBy{it.key}.map { s -> pool.submit<Server?> {
                 val start=System.nanoTime()
                 try {
-                    Socket().use { it.connect(InetSocketAddress(s.host,s.port),1800) }
+                    // A reachable TCP port alone does not prove that the SSTP TLS layer works.
+                    // Require a TLS handshake with hostname verification before offering a server.
+                    Socket().use { raw ->
+                        raw.connect(InetSocketAddress(s.host,s.port),2500)
+                        raw.soTimeout=4000
+                        val ssl=(javax.net.ssl.SSLSocketFactory.getDefault() as javax.net.ssl.SSLSocketFactory)
+                            .createSocket(raw,s.host,s.port,true) as SSLSocket
+                        ssl.use { secure ->
+                            val params=secure.sslParameters
+                            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.N) {
+                                params.serverNames=listOf(SNIHostName(s.host))
+                            }
+                            params.endpointIdentificationAlgorithm="HTTPS"
+                            secure.sslParameters=params
+                            secure.startHandshake()
+                        }
+                    }
                     s.copy(ping=TimeUnit.NANOSECONDS.toMillis(System.nanoTime()-start).toInt().coerceAtLeast(1))
                 } catch(_:Exception) { null }
-            }}.mapNotNull { runCatching{it.get(3,TimeUnit.SECONDS)}.getOrNull() }
-                // Provider throughput is a ranking hint; TCP connect time is not a speed test.
+            }}.mapNotNull { runCatching{it.get(7,TimeUnit.SECONDS)}.getOrNull() }
+                // Provider throughput is only a ranking hint; this is a verified TLS handshake, not a full tunnel test.
                 .sortedWith(compareByDescending<Server> { it.throughputMbps ?: -1.0 }
                     .thenBy { it.sessions ?: Int.MAX_VALUE }
                     .thenBy { it.ping ?: Int.MAX_VALUE })
         } finally { pool.shutdownNow() }
     }
-
     private fun fetch():List<Server> {
         fun get(url:String):String {
             val c=URL(url).openConnection() as HttpURLConnection
