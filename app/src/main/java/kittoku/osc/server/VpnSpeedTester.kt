@@ -7,6 +7,7 @@ import android.net.Network
 import android.net.NetworkCapabilities
 import android.net.SSLCertificateSocketFactory
 import android.widget.Toast
+import androidx.preference.PreferenceManager
 import java.io.BufferedInputStream
 import java.net.InetSocketAddress
 import java.net.Socket
@@ -18,8 +19,8 @@ import javax.net.ssl.SSLSocketFactory
 import kotlin.math.roundToInt
 
 internal object VpnSpeedTester {
-    private const val DOWNLOAD_BYTES = 524288
-    private const val UPLOAD_BYTES = 131072
+    private const val DOWNLOAD_BYTES = 2097152
+    private const val UPLOAD_BYTES = 524288
     private const val SAMPLE_COUNT = 3
     private const val TEST_HOST = "www.cloudflare.com"
 
@@ -39,9 +40,9 @@ internal object VpnSpeedTester {
             return
         }
 
-        Toast.makeText(activity, "تست چندمرحله‌ای VPN آغاز شد؛ حدود 640KB مصرف می‌شود.", Toast.LENGTH_LONG).show()
+        Toast.makeText(activity, "تست چندمرحله‌ای VPN آغاز شد؛ حدود 2.5MB مصرف می‌شود.", Toast.LENGTH_LONG).show()
         Thread {
-            val result = runCatching { measure(network) }
+            val result = runCatching { measure(network, activity) }
             activity.runOnUiThread {
                 if (activity.isFinishing) return@runOnUiThread
                 val message = result.getOrElse { "تست ناموفق: ${it.message ?: it.javaClass.simpleName}" }
@@ -103,7 +104,7 @@ internal object VpnSpeedTester {
         }
     }
 
-    private fun measure(network: Network): String {
+    private fun measure(network: Network, activity: Activity): String {
         val samples = (1..SAMPLE_COUNT).map { measureStages(network) }
         val dns = median(samples.map { it.dnsMs })
         val tcp = median(samples.map { it.tcpMs })
@@ -155,6 +156,16 @@ internal object VpnSpeedTester {
         val upMbps = payload.size * 8.0 / upSeconds / 1_000_000.0
         fun speed(value: Double) = "${(value * 10).roundToInt() / 10.0}"
 
-        return "میانه $SAMPLE_COUNT نمونه (ms)\nDNS: ${dns}ms\nTCP: ${tcp}ms\nTLS: ${tls}ms\nزمان پاسخ HTTPS (TTFB): ${ttfb}ms\n\nسرعت واقعی تونل\nدانلود: ${speed(downMbps)} Mbps\nآپلود: ${speed(upMbps)} Mbps\n\nحجم تست: ${received / 1024}KB دانلود + ${UPLOAD_BYTES / 1024}KB آپلود"
+        val prefs = PreferenceManager.getDefaultSharedPreferences(activity)
+        val host = prefs.getString("HOME_HOSTNAME", null)?.trim().orEmpty()
+        val port = prefs.getString("SSL_PORT", "443")?.toIntOrNull() ?: 443
+        if (host.isNotBlank()) {
+            prefs.edit()
+                .putFloat("DARIUSH_SPEED_${host}_${port}", downMbps.toFloat())
+                .putLong("DARIUSH_SPEED_TIME_${host}_${port}", System.currentTimeMillis())
+                .apply()
+        }
+
+        return "میانه $SAMPLE_COUNT نمونه (ms)\nDNS: ${dns}ms\nTCP: ${tcp}ms\nTLS: ${tls}ms\nزمان پاسخ HTTPS (TTFB): ${ttfb}ms\n\nسرعت واقعی تونل\nدانلود: ${speed(downMbps)} Mbps\nآپلود: ${speed(upMbps)} Mbps\n\nنتیجه برای سرور $host:$port ذخیره شد.\nحجم تست: ${received / 1024}KB دانلود + ${UPLOAD_BYTES / 1024}KB آپلود"
     }
 }

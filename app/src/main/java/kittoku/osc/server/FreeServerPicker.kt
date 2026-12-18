@@ -19,6 +19,9 @@ import java.util.concurrent.TimeUnit
 internal object FreeServerPicker {
     private const val FAV = "DARIUSH_SSTP_FAVORITES"
     // Accept syntactically valid public DNS names from any domain; no provider suffix allowlist.
+    // Keep only SSTP endpoints whose hostname explicitly contains the word "public".
+    private fun isPublicServer(host: String): Boolean = host.contains("public", ignoreCase = true)
+
     private fun isValidHost(host: String): Boolean {
         val value = host.trim().trimEnd('.').lowercase(Locale.ROOT)
         if (value.length !in 4..253 || !value.contains('.')) return false
@@ -52,16 +55,18 @@ internal object FreeServerPicker {
         val ping:Int?=null,
         val throughputMbps:Double?=null,
         val sessions:Int?=null,
-        val sourcePing:Int?=null
+        val sourcePing:Int?=null,
+        val measuredMbps:Float?=null
     ) {
         val key get() = "$host:$port"
-        val label get() = "$country • $host:$port • ${throughputMbps?.let { "${"%.1f".format(Locale.US,it)} Mbps" } ?: "سرعت نامشخص"} • ${sessions?.let { "$it کاربر" } ?: "کاربر نامشخص"} • TCP ${ping?.let { "$it ms" } ?: "—"}"
+        val label get() = "$country • $host:$port • ${measuredMbps?.let { "تست‌شده ${"%.1f".format(Locale.US,it)} Mbps" } ?: "بدون تست واقعی"} • TCP ${ping?.let { "$it ms" } ?: "—"}"
     }
 
     fun show(a:Activity,p:SharedPreferences,done:()->Unit) {
         Toast.makeText(a,"در حال دریافت و آزمایش سرورها…",Toast.LENGTH_SHORT).show()
         Thread {
-            val result=runCatching { probe(fetch()) }
+            val result=runCatching { probe(fetch(),p) }
+            result.getOrNull()?.let { servers -> p.edit().putStringSet("DARIUSH_KNOWN_SERVERS", servers.map { it.key }.toSet()).apply() }
             a.runOnUiThread {
                 if(a.isFinishing)return@runOnUiThread
                 val list=result.getOrNull().orEmpty()
@@ -86,9 +91,9 @@ internal object FreeServerPicker {
             val candidates=saved.mapNotNull { key ->
                 val port=key.substringAfterLast(':',"").toIntOrNull() ?: return@mapNotNull null
                 val host=key.substringBeforeLast(':')
-                if(host.isBlank() || !isValidHost(host)) null else Server("★",host,port)
+                if(host.isBlank() || !isValidHost(host) || !isPublicServer(host)) null else Server("★",host,port)
             }
-            val live=probe(candidates)
+            val live=probe(candidates,p)
             p.edit().putStringSet(FAV,live.map{it.key}.toSet()).apply()
             a.runOnUiThread {
                 if(a.isFinishing)return@runOnUiThread
@@ -101,10 +106,10 @@ internal object FreeServerPicker {
 
     private fun actions(a:Activity,p:SharedPreferences,list:List<Server>,done:()->Unit) {
         AlertDialog.Builder(a).setTitle("سرورهای سالم: ${list.size}")
-            .setItems(arrayOf("انتخاب از فهرست آزمایش‌شده","اتصال با سریع‌ترین سرور","علاقه‌مندی‌ها","تست چندگانه SNI")) { _,n ->
+            .setItems(arrayOf("انتخاب از فهرست آزمایش‌شده","انتخاب بهترین بر اساس تست واقعی قبلی","علاقه‌مندی‌ها","تست چندگانه SNI")) { _,n ->
                 when(n) {
                     0 -> listDialog(a,p,list,done)
-                    1 -> apply(a,p,list.first(),done)
+                    1 -> apply(a,p,list.first(),list,done)
                     2 -> showFavorites(a,p,done)
                     3 -> runSniTests(a,p,list,done)
                 }
@@ -118,7 +123,7 @@ internal object FreeServerPicker {
         var chosen=0
         AlertDialog.Builder(a).setTitle("انتخاب سرور (${list.size})")
             .setSingleChoiceItems(labels,0) { _,which -> chosen=which }
-            .setPositiveButton("انتخاب و فعال‌سازی") { _,_ -> apply(a,p,list[chosen],done) }
+            .setPositiveButton("انتخاب و فعال‌سازی") { _,_ -> apply(a,p,list[chosen],list.drop(chosen) + list.take(chosen),done) }
             .setNeutralButton("★ ذخیره/حذف علاقه‌مندی") { _,_ ->
                 val key=list[chosen].key
                 val next=saved.toMutableSet()
@@ -176,11 +181,11 @@ internal object FreeServerPicker {
             a.runOnUiThread {
                 if(a.isFinishing)return@runOnUiThread
                 if(results.isEmpty()) {
-                    val message = "سرورهای بررسی‌شده: ${candidates.size}\n" +
-                        "تلاش‌های SNI: ${candidates.size * SNI_HOSTS.distinct().size}\n" +
-                        "TLS Handshake موفق: ${tlsSuccess.get()}\n" +
-                        "گواهی نامنطبق با SNI: ${certMismatch.get()}\n" +
-                        "Handshake ناموفق/قطع اتصال: ${handshakeFailure.get()}\n\n" +
+                    val message = "سرورهای بررسی‌شده: ${candidates.size}\\n" +
+                        "تلاش‌های SNI: ${candidates.size * SNI_HOSTS.distinct().size}\\n" +
+                        "TLS Handshake موفق: ${tlsSuccess.get()}\\n" +
+                        "گواهی نامنطبق با SNI: ${certMismatch.get()}\\n" +
+                        "Handshake ناموفق/قطع اتصال: ${handshakeFailure.get()}\\n\\n" +
                         "نام سرور اصلی هم آزمایش شد. اگر TLS موفق باشد ولی گواهی نامنطبق باشد، ترکیب برای اتصال امن پیشنهاد نمی‌شود."
                     AlertDialog.Builder(a).setTitle("نتایج SNI: ناموفق")
                         .setMessage(message)
@@ -217,18 +222,21 @@ internal object FreeServerPicker {
         Toast.makeText(a,"اطلاعات سرور و SNI ذخیره شد: ${result.server.host} | ${result.sni}",Toast.LENGTH_LONG).show()
     }
 
-    private fun apply(a:Activity,p:SharedPreferences,s:Server,done:()->Unit) {
+    private fun apply(a:Activity,p:SharedPreferences,s:Server,failover:List<Server> = listOf(s),done:()->Unit) {
         p.edit().putString("HOME_HOSTNAME",s.host).putString("SSL_PORT",s.port.toString())
             .putString("HOME_USERNAME","vpn").putString("HOME_PASSWORD","vpn")
             // A plain server selection must not inherit a previous server hostname as custom SNI.
             .putBoolean("SSL_DO_USE_CUSTOM_SNI",false).putString("SSL_CUSTOM_SNI","")
             .putBoolean("RECONNECTION_ENABLED",true).putString("RECONNECTION_COUNT","5")
-            .putString("RECONNECTION_INTERVAL","10").apply()
+            .putString("RECONNECTION_INTERVAL","10")
+            .putString("DARIUSH_FAILOVER_SERVERS", org.json.JSONArray(failover.distinctBy { it.key }.map { it.key }).toString())
+            .putInt("DARIUSH_FAILOVER_INDEX", 0)
+            .commit()
         done()
-        Toast.makeText(a,"سرور ${s.host} انتخاب شد؛ تلاش مجدد خودکار فعال است.",Toast.LENGTH_LONG).show()
+        Toast.makeText(a,"سرور ${s.host} انتخاب شد؛ پایش افت سرعت فعال است.",Toast.LENGTH_LONG).show()
     }
 
-    private fun probe(input:List<Server>):List<Server> {
+    private fun probe(input:List<Server>,prefs:SharedPreferences):List<Server> {
         val pool=Executors.newFixedThreadPool(12)
         return try {
             input.distinctBy{it.key}.map { s -> pool.submit<Server?> {
@@ -251,12 +259,16 @@ internal object FreeServerPicker {
                             secure.startHandshake()
                         }
                     }
-                    s.copy(ping=TimeUnit.NANOSECONDS.toMillis(System.nanoTime()-start).toInt().coerceAtLeast(1))
+                    val scoreKey="DARIUSH_SPEED_${s.host}_${s.port}"
+                    val timeKey="DARIUSH_SPEED_TIME_${s.host}_${s.port}"
+                    val age=System.currentTimeMillis()-prefs.getLong(timeKey,0L)
+                    val measured=prefs.getFloat(scoreKey,-1f).takeIf { it > 0f && age in 0..86_400_000L }
+                    s.copy(ping=TimeUnit.NANOSECONDS.toMillis(System.nanoTime()-start).toInt().coerceAtLeast(1),measuredMbps=measured)
                 } catch(_:Exception) { null }
             }}.mapNotNull { runCatching{it.get(7,TimeUnit.SECONDS)}.getOrNull() }
-                // Provider throughput is only a ranking hint; this is a verified TLS handshake, not a full tunnel test.
-                .sortedWith(compareByDescending<Server> { it.throughputMbps ?: -1.0 }
-                    .thenBy { it.sessions ?: Int.MAX_VALUE }
+                // Historical throughput measured through this exact VPN server wins.
+                // Untested servers remain explicitly unverified and are only fallback candidates.
+                .sortedWith(compareByDescending<Server> { it.measuredMbps ?: -1f }
                     .thenBy { it.ping ?: Int.MAX_VALUE })
         } finally { pool.shutdownNow() }
     }
@@ -288,7 +300,7 @@ internal object FreeServerPicker {
                     val item = array.optJSONObject(index) ?: return@mapNotNull null
                     val host = item.optString("host").trim()
                     val port = item.optInt("port", 443)
-                    if (host.isBlank() || !isValidHost(host) || port !in 1..65535) null
+                    if (host.isBlank() || !isValidHost(host) || !isPublicServer(host) || port !in 1..65535) null
                     else Server(
                         item.optString("country", "نامشخص"), host, port,
                         throughputMbps = item.optDouble("throughputMbps", 0.0).takeIf { it > 0.0 },
@@ -332,7 +344,7 @@ internal object FreeServerPicker {
                 } else raw
                 val match=hostRe.find(source) ?: return@mapNotNull null
                 val port=match.groupValues[2].toIntOrNull() ?: 443
-                if(port !in 1..65535 || !isValidHost(match.groupValues[1]))return@mapNotNull null
+                if(port !in 1..65535 || !isValidHost(match.groupValues[1]) || !isPublicServer(match.groupValues[1]))return@mapNotNull null
                 val country=cells.findAll(raw).map{clean(it.groupValues[1])}.firstOrNull{it.length in 2..40 && it.none(Char::isDigit)} ?: "نامشخص"
                 val throughput=Regex("""([\d,.]+)\s*Mbps""",RegexOption.IGNORE_CASE).find(raw)?.groupValues?.get(1)?.replace(",","")?.toDoubleOrNull()
                 val sessions=Regex("""([\d,]+)\s*sessions""",RegexOption.IGNORE_CASE).find(raw)?.groupValues?.get(1)?.replace(",","")?.toIntOrNull()
@@ -341,7 +353,7 @@ internal object FreeServerPicker {
             }.toList()
             val fallback=if(gate || parsed.isNotEmpty()) emptyList() else hostRe.findAll(html).mapNotNull{
                 val port=it.groupValues[2].toIntOrNull()?:443
-                if(port in 1..65535 && isValidHost(it.groupValues[1]))Server("نامشخص",it.groupValues[1],port) else null
+                if(port in 1..65535 && isValidHost(it.groupValues[1]) && isPublicServer(it.groupValues[1]))Server("نامشخص",it.groupValues[1],port) else null
             }.toList()
             val servers=(parsed+fallback).distinctBy{it.key}.take(100)
             if(servers.isNotEmpty()) return servers
