@@ -63,6 +63,7 @@ internal object FreeServerPicker {
         Toast.makeText(a,"در حال دریافت و آزمایش سرورها…",Toast.LENGTH_SHORT).show()
         Thread {
             val result=runCatching { probe(fetch(),p) }
+            result.getOrNull()?.let { servers -> p.edit().putStringSet("DARIUSH_KNOWN_SERVERS", servers.map { it.key }.toSet()).apply() }
             a.runOnUiThread {
                 if(a.isFinishing)return@runOnUiThread
                 val list=result.getOrNull().orEmpty()
