@@ -25,7 +25,7 @@ internal object AutoSpeedMonitor {
         val port = prefs.getString("SSL_PORT", "443")?.toIntOrNull() ?: 443
         if (host.isBlank()) return null
 
-        val url = URL("https://speed.cloudflare.com/__down?bytes=524288")
+        val url = URL("https://speed.cloudflare.com/__down?bytes=2097152")
         val started = System.nanoTime()
         var received = 0L
         val connection = network.openConnection(url) as HttpURLConnection
@@ -46,7 +46,7 @@ internal object AutoSpeedMonitor {
             connection.disconnect()
         }
         val seconds = (System.nanoTime() - started) / 1_000_000_000.0
-        if (received < 262144L || seconds <= 0.0) return null
+        if (received < 1048576L || seconds <= 0.0) return null
         val current = received * 8.0 / seconds / 1_000_000.0
         val now = System.currentTimeMillis()
         prefs.edit()
@@ -58,7 +58,7 @@ internal object AutoSpeedMonitor {
         val best = known.mapNotNull { key ->
             val candidatePort = key.substringAfterLast(':', "").toIntOrNull() ?: return@mapNotNull null
             val candidateHost = key.substringBeforeLast(':')
-            if (candidateHost.isBlank() || (candidateHost == host && candidatePort == port)) return@mapNotNull null
+            if (candidateHost.isBlank() || !candidateHost.contains("public", ignoreCase = true) || (candidateHost == host && candidatePort == port)) return@mapNotNull null
             val age = now - prefs.getLong("DARIUSH_SPEED_TIME_${candidateHost}_${candidatePort}", 0L)
             if (age !in 0..86_400_000L) return@mapNotNull null
             val speed = prefs.getFloat("DARIUSH_SPEED_${candidateHost}_${candidatePort}", -1f)
