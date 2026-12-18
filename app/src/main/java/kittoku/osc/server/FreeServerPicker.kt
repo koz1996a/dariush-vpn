@@ -52,16 +52,17 @@ internal object FreeServerPicker {
         val ping:Int?=null,
         val throughputMbps:Double?=null,
         val sessions:Int?=null,
-        val sourcePing:Int?=null
+        val sourcePing:Int?=null,
+        val measuredMbps:Float?=null
     ) {
         val key get() = "$host:$port"
-        val label get() = "$country • $host:$port • ${throughputMbps?.let { "${"%.1f".format(Locale.US,it)} Mbps" } ?: "سرعت نامشخص"} • ${sessions?.let { "$it کاربر" } ?: "کاربر نامشخص"} • TCP ${ping?.let { "$it ms" } ?: "—"}"
+        val label get() = "$country • $host:$port • ${measuredMbps?.let { "تست‌شده ${"%.1f".format(Locale.US,it)} Mbps" } ?: "بدون تست واقعی"} • TCP ${ping?.let { "$it ms" } ?: "—"}"
     }
 
     fun show(a:Activity,p:SharedPreferences,done:()->Unit) {
         Toast.makeText(a,"در حال دریافت و آزمایش سرورها…",Toast.LENGTH_SHORT).show()
         Thread {
-            val result=runCatching { probe(fetch()) }
+            val result=runCatching { probe(fetch(),p) }
             a.runOnUiThread {
                 if(a.isFinishing)return@runOnUiThread
                 val list=result.getOrNull().orEmpty()
@@ -88,7 +89,7 @@ internal object FreeServerPicker {
                 val host=key.substringBeforeLast(':')
                 if(host.isBlank() || !isValidHost(host)) null else Server("★",host,port)
             }
-            val live=probe(candidates)
+            val live=probe(candidates,p)
             p.edit().putStringSet(FAV,live.map{it.key}.toSet()).apply()
             a.runOnUiThread {
                 if(a.isFinishing)return@runOnUiThread
@@ -101,7 +102,7 @@ internal object FreeServerPicker {
 
     private fun actions(a:Activity,p:SharedPreferences,list:List<Server>,done:()->Unit) {
         AlertDialog.Builder(a).setTitle("سرورهای سالم: ${list.size}")
-            .setItems(arrayOf("انتخاب از فهرست آزمایش‌شده","اتصال با سریع‌ترین سرور","علاقه‌مندی‌ها","تست چندگانه SNI")) { _,n ->
+            .setItems(arrayOf("انتخاب از فهرست آزمایش‌شده","انتخاب بهترین بر اساس تست واقعی قبلی","علاقه‌مندی‌ها","تست چندگانه SNI")) { _,n ->
                 when(n) {
                     0 -> listDialog(a,p,list,done)
                     1 -> apply(a,p,list.first(),done)
@@ -228,7 +229,7 @@ internal object FreeServerPicker {
         Toast.makeText(a,"سرور ${s.host} انتخاب شد؛ تلاش مجدد خودکار فعال است.",Toast.LENGTH_LONG).show()
     }
 
-    private fun probe(input:List<Server>):List<Server> {
+    private fun probe(input:List<Server>,prefs:SharedPreferences):List<Server> {
         val pool=Executors.newFixedThreadPool(12)
         return try {
             input.distinctBy{it.key}.map { s -> pool.submit<Server?> {
@@ -251,12 +252,13 @@ internal object FreeServerPicker {
                             secure.startHandshake()
                         }
                     }
-                    s.copy(ping=TimeUnit.NANOSECONDS.toMillis(System.nanoTime()-start).toInt().coerceAtLeast(1))
+                    val measured=prefs.getFloat("DARIUSH_SPEED_${s.host}_${s.port}",-1f).takeIf { it > 0f }
+                    s.copy(ping=TimeUnit.NANOSECONDS.toMillis(System.nanoTime()-start).toInt().coerceAtLeast(1),measuredMbps=measured)
                 } catch(_:Exception) { null }
             }}.mapNotNull { runCatching{it.get(7,TimeUnit.SECONDS)}.getOrNull() }
-                // Provider throughput is only a ranking hint; this is a verified TLS handshake, not a full tunnel test.
-                .sortedWith(compareByDescending<Server> { it.throughputMbps ?: -1.0 }
-                    .thenBy { it.sessions ?: Int.MAX_VALUE }
+                // Historical throughput measured through this exact VPN server wins.
+                // Untested servers remain explicitly unverified and are only fallback candidates.
+                .sortedWith(compareByDescending<Server> { it.measuredMbps ?: -1f }
                     .thenBy { it.ping ?: Int.MAX_VALUE })
         } finally { pool.shutdownNow() }
     }
