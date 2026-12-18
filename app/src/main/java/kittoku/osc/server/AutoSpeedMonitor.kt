@@ -60,7 +60,7 @@ internal object AutoSpeedMonitor {
             val candidateHost = key.substringBeforeLast(':')
             if (candidateHost.isBlank() || !candidateHost.contains("public", ignoreCase = true) || (candidateHost == host && candidatePort == port)) return@mapNotNull null
             val age = now - prefs.getLong("DARIUSH_SPEED_TIME_${candidateHost}_${candidatePort}", 0L)
-            if (age !in 0..86_400_000L) return@mapNotNull null
+            if (age !in 0..900_000L) return@mapNotNull null
             val speed = prefs.getFloat("DARIUSH_SPEED_${candidateHost}_${candidatePort}", -1f)
             if (speed <= 0f) null else Triple(candidateHost, candidatePort, speed.toDouble())
         }.maxByOrNull { it.third } ?: return null
