@@ -46,7 +46,7 @@ try:
         row_text = clean(row)
         # The first hostname in a VPN Gate row is often the general DDNS host;
         # SSTP requires the exact hostname printed after the explicit SSTP label.
-        match = re.search(r"SSTP\s*Hostname\s*:\s*" + ENDPOINT_RE.pattern, row_text, re.I)
+        match = re.search(r"(?i)SSTP\s*Hostname\s*:\s*((?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,})(?::(\d{1,5}))?", row_text)
         if not match:
             continue
         cells = re.findall(r"<td\b[^>]*>(.*?)</td>", row, re.I | re.S)
