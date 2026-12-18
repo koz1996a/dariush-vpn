@@ -91,7 +91,7 @@ internal object FreeServerPicker {
             val candidates=saved.mapNotNull { key ->
                 val port=key.substringAfterLast(':',"").toIntOrNull() ?: return@mapNotNull null
                 val host=key.substringBeforeLast(':')
-                if(host.isBlank() || !isValidHost(host)) null else Server("★",host,port)
+                if(host.isBlank() || !isValidHost(host) || !isPublicServer(host)) null else Server("★",host,port)
             }
             val live=probe(candidates,p)
             p.edit().putStringSet(FAV,live.map{it.key}.toSet()).apply()
@@ -233,7 +233,7 @@ internal object FreeServerPicker {
             .putInt("DARIUSH_FAILOVER_INDEX", 0)
             .commit()
         done()
-        Toast.makeText(a,"سرور ${s.host} انتخاب شد؛ در صورت Timeout سرور بعدی امتحان می‌شود.",Toast.LENGTH_LONG).show()
+        Toast.makeText(a,"سرور ${s.host} انتخاب شد؛ پایش افت سرعت فعال است.",Toast.LENGTH_LONG).show()
     }
 
     private fun probe(input:List<Server>,prefs:SharedPreferences):List<Server> {
