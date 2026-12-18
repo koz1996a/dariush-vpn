@@ -37,6 +37,10 @@ shutil.copyfile(helper_source, helper_target)
 main = Path("engine/app/src/main/java/kittoku/osc/activity/MainActivity.kt")
 text = main.read_text()
 anchor = "import kittoku.osc.preference.OscPrefKey\n"
+anchor = "import kittoku.osc.preference.OscPrefKey\n"
+service_imports = "import kittoku.osc.service.ACTION_VPN_CONNECT\\nimport kittoku.osc.service.SstpVpnService\\n"
+if "import kittoku.osc.service.ACTION_VPN_CONNECT" not in text:
+    text = text.replace(anchor, anchor + service_imports, 1)
 assert anchor in text, "MainActivity import anchor not found"
 if "import kittoku.osc.server.VpnSpeedTester" not in text:
     text = text.replace(anchor, anchor + "import kittoku.osc.server.VpnSpeedTester\n", 1)
@@ -46,7 +50,24 @@ if "import kittoku.osc.server.FreeServerPicker" not in text:
 
 anchor = "        when (item.itemId) {\n"
 assert anchor in text, "MainActivity menu handler anchor not found"
-replacement = anchor + "            R.id.free_servers -> {\n                FreeServerPicker.show(this, prefs) { updatePreferenceView() }\n            }\n\n"
+replacement = anchor + """            R.id.free_servers -> {
+                FreeServerPicker.show(this, prefs) {
+                    updatePreferenceView()
+                    // Selecting a server updates preferences only. Restart the active SSTP
+                    // controller through its existing connect action so it reads new settings.
+                    if (prefs.getBoolean("ROOT_STATE", false)) {
+                        val reconnectIntent = Intent(this, SstpVpnService::class.java)
+                            .setAction(ACTION_VPN_CONNECT)
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                            startForegroundService(reconnectIntent)
+                        } else {
+                            startService(reconnectIntent)
+                        }
+                    }
+                }
+            }
+
+"""
 if "R.id.free_servers ->" not in text:
     text = text.replace(anchor, replacement, 1)
 speed_anchor = "            R.id.free_servers -> {\n                FreeServerPicker.show(this, prefs) { updatePreferenceView() }\n            }\n"
