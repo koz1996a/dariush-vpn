@@ -41,24 +41,27 @@ def add(host, port, country, source, **metadata):
 
 try:
     html = fetch(VPN_GATE_URL)
+    parsed = 0
     for row in re.findall(r"<tr\b[^>]*>(.*?)</tr>", html, re.I | re.S):
-        if not re.search(r"SSTP\s*Hostname", row, re.I):
-            continue
-        match = ENDPOINT_RE.search(row)
+        row_text = clean(row)
+        # The first hostname in a VPN Gate row is often the general DDNS host;
+        # SSTP requires the exact hostname printed after the explicit SSTP label.
+        match = re.search(r"SSTP\s*Hostname\s*:\s*" + ENDPOINT_RE.pattern, row_text, re.I)
         if not match:
             continue
         cells = re.findall(r"<td\b[^>]*>(.*?)</td>", row, re.I | re.S)
         country = clean(cells[0]) if cells else "Unknown"
-        throughput = re.search(r"([\d,.]+)\s*Mbps", row, re.I)
-        sessions = re.search(r"([\d,]+)\s*sessions", row, re.I)
-        ping = re.search(r"Ping:\s*(\d+)\s*ms", row, re.I)
+        throughput = re.search(r"([\d,.]+)\s*Mbps", row_text, re.I)
+        sessions = re.search(r"([\d,]+)\s*sessions", row_text, re.I)
+        ping = re.search(r"Ping:\s*(\d+)\s*ms", row_text, re.I)
         add(match.group(1), match.group(2), country, "vpngate",
             throughputMbps=float(throughput.group(1).replace(",", "")) if throughput else None,
             sessions=int(sessions.group(1).replace(",", "")) if sessions else None,
             sourcePingMs=int(ping.group(1)) if ping else None)
+        parsed += 1
+    print("VPN Gate SSTP rows parsed: {}".format(parsed))
 except Exception as exc:
     print("VPN Gate fetch failed: {}".format(exc), file=sys.stderr)
-
 # Delta-Kronecker is another cumulative VPN Gate collector/mirror.
 try:
     for line in fetch(DELTA_URL).splitlines():
