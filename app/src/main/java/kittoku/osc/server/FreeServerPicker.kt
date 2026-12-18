@@ -23,7 +23,6 @@ internal object FreeServerPicker {
         val value = host.trim().trimEnd('.').lowercase(Locale.ROOT)
         if (value.length !in 4..253 || !value.contains('.')) return false
         if (value == "localhost" || value.endsWith(".localhost") || value.endsWith(".local")) return false
-        if (value.matches(Regex("""\\d{1,3}(?:\\.\\d{1,3}){3}"""))) return false
         val labels = value.split(".")
         if (labels.any { it.isEmpty() || it.length > 63 || !it.matches(Regex("""(?i)[a-z0-9](?:[a-z0-9-]*[a-z0-9])?""")) }) return false
         return labels.last().length >= 2 && labels.last().all { it.isLetter() }
