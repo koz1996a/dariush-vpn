@@ -157,6 +157,7 @@ if "internal fun startAutoSpeedMonitor()" not in service_text:
             while (true) {
                 delay(600_000L)
                 if (!prefs.getBoolean("DARIUSH_AUTO_SWITCH_ENABLED", false)) break
+                if (System.currentTimeMillis() - prefs.getLong("DARIUSH_LAST_AUTO_SWITCH_AT", 0L) < 1_800_000L) continue
                 val result = runCatching { AutoSpeedMonitor.check(this@SstpVpnService) }.getOrNull() ?: continue
                 if (result.bestMbps >= result.currentMbps * 1.4) {
                     slowRounds += 1
@@ -167,6 +168,9 @@ if "internal fun startAutoSpeedMonitor()" not in service_text:
                     prefs.edit()
                         .putString("HOME_HOSTNAME", result.bestHost)
                         .putString("SSL_PORT", result.bestPort.toString())
+                        .putBoolean("SSL_DO_USE_CUSTOM_SNI", false)
+                        .putString("SSL_CUSTOM_SNI", "")
+                        .putLong("DARIUSH_LAST_AUTO_SWITCH_AT", System.currentTimeMillis())
                         .apply()
                     resetReconnectionLife(prefs)
                     notifyMessage(
