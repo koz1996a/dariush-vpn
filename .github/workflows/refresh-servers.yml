@@ -1,6 +1,10 @@
 name: Refresh Dariush SSTP server list
 
 on:
+  push:
+    paths:
+      - 'scripts/refresh-server-list.py'
+      - '.github/workflows/refresh-servers.yml'
   workflow_dispatch:
   schedule:
     - cron: "17 */6 * * *"
