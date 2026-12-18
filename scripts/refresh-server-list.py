@@ -1,60 +1,83 @@
 #!/usr/bin/env python3
-"""Refresh the public SSTP subset from VPN Gate into servers.json."""
-import json
-import re
-import sys
-import urllib.request
+"""Refresh validated public SSTP relays from VPN Gate and a supplementary collector."""
+import json, re, sys, urllib.request
+from datetime import datetime, timezone
 from html import unescape
 from pathlib import Path
 
-URL = "https://www.vpngate.net/en/"
-REQ = urllib.request.Request(URL, headers={
-    "User-Agent": "DariushVPN-ServerListBot/1.0",
-    "Accept": "text/html,application/xhtml+xml",
-})
-with urllib.request.urlopen(REQ, timeout=30) as response:
-    html = response.read().decode("utf-8", "replace")
+VPN_GATE_URL = "https://www.vpngate.net/en/"
+F0RC3RUN_URL = "https://raw.githubusercontent.com/F0rc3Run/F0rc3Run/main/sstp-configs/sstp_with_country.txt"
+HOST_RE = re.compile(r"(?i)^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+opengw\.net$")
+ENDPOINT_RE = re.compile(r"(?i)([a-z0-9](?:[a-z0-9.-]*[a-z0-9])?\.opengw\.net)(?::(\d{1,5}))?")
+
+def fetch(url):
+    req = urllib.request.Request(url, headers={"User-Agent": "DariushVPN-ServerListBot/2.0", "Accept": "text/plain,text/html,*/*"})
+    with urllib.request.urlopen(req, timeout=30) as response:
+        return response.read().decode("utf-8", "replace")
 
 def clean(value):
     value = re.sub(r"<[^>]*>", " ", value)
     return re.sub(r"\s+", " ", unescape(value)).strip()
 
 servers = {}
-for row in re.findall(r"<tr\b[^>]*>(.*?)</tr>", html, re.I | re.S):
-    if not re.search(r"SSTP\s*Hostname", row, re.I):
-        continue
-    match = re.search(r"([a-z0-9](?:[a-z0-9.-]*[a-z0-9])?\.opengw\.net)(?::(\d{1,5}))?", row, re.I)
-    if not match:
-        continue
-    host = match.group(1).lower()
-    # Dariush policy: retain only explicitly Public VPN Gate relays.
-    if "public" not in host:
-        continue
-    port = int(match.group(2) or 443)
-    if not 1 <= port <= 65535:
-        continue
-    cells = re.findall(r"<td\b[^>]*>(.*?)</td>", row, re.I | re.S)
-    country = clean(cells[0])[:50] if cells else "Unknown"
-    throughput_match = re.search(r"([\d,.]+)\s*Mbps", row, re.I)
-    sessions_match = re.search(r"([\d,]+)\s*sessions", row, re.I)
-    ping_match = re.search(r"Ping:\s*(\d+)\s*ms", row, re.I)
-    item = {"host": host, "port": port, "country": country}
-    if throughput_match:
-        item["throughputMbps"] = float(throughput_match.group(1).replace(",", ""))
-    if sessions_match:
-        item["sessions"] = int(sessions_match.group(1).replace(",", ""))
-    if ping_match:
-        item["sourcePingMs"] = int(ping_match.group(1))
-    servers[f"{host}:{port}"] = item
+def add(host, port, country, source, **metadata):
+    host = host.lower().rstrip(".")
+    try:
+        port = int(port or 443)
+    except (TypeError, ValueError):
+        return
+    if not HOST_RE.fullmatch(host) or not 1 <= port <= 65535:
+        return
+    key = "{}:{}".format(host, port)
+    item = servers.setdefault(key, {"host": host, "port": port, "country": (country or "Unknown")[:50], "sources": []})
+    if source not in item["sources"]:
+        item["sources"].append(source)
+    for name, value in metadata.items():
+        if value is not None and name not in item:
+            item[name] = value
+
+try:
+    html = fetch(VPN_GATE_URL)
+    for row in re.findall(r"<tr\b[^>]*>(.*?)</tr>", html, re.I | re.S):
+        if not re.search(r"SSTP\s*Hostname", row, re.I):
+            continue
+        match = ENDPOINT_RE.search(row)
+        if not match:
+            continue
+        cells = re.findall(r"<td\b[^>]*>(.*?)</td>", row, re.I | re.S)
+        country = clean(cells[0]) if cells else "Unknown"
+        throughput = re.search(r"([\d,.]+)\s*Mbps", row, re.I)
+        sessions = re.search(r"([\d,]+)\s*sessions", row, re.I)
+        ping = re.search(r"Ping:\s*(\d+)\s*ms", row, re.I)
+        add(match.group(1), match.group(2), country, "vpngate",
+            throughputMbps=float(throughput.group(1).replace(",", "")) if throughput else None,
+            sessions=int(sessions.group(1).replace(",", "")) if sessions else None,
+            sourcePingMs=int(ping.group(1)) if ping else None)
+except Exception as exc:
+    print("VPN Gate fetch failed: {}".format(exc), file=sys.stderr)
+
+# F0rc3Run is a collector/mirror, not an independent VPN network.
+try:
+    for line in fetch(F0RC3RUN_URL).splitlines():
+        match = ENDPOINT_RE.search(line)
+        if match:
+            country = line[:match.start()].strip(" |\t") or "Unknown"
+            add(match.group(1), match.group(2), country, "f0rc3run-mirror")
+except Exception as exc:
+    print("F0rc3Run feed failed: {}".format(exc), file=sys.stderr)
 
 if not servers:
-    print("No SSTP hosts parsed from VPN Gate page", file=sys.stderr)
+    print("No valid SSTP hosts parsed from any feed", file=sys.stderr)
     sys.exit(1)
 
 payload = {
-    "source": URL,
-    "updated_utc": __import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat(),
-    "servers": list(servers.values())[:300],
+    "source": VPN_GATE_URL,
+    "feeds": [
+        {"name": "VPN Gate", "url": VPN_GATE_URL, "kind": "primary"},
+        {"name": "F0rc3Run", "url": F0RC3RUN_URL, "kind": "collector-mirror"}
+    ],
+    "updated_utc": datetime.now(timezone.utc).isoformat(),
+    "servers": list(servers.values())[:500]
 }
 Path("servers.json").write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-print(f"Wrote {len(payload['servers'])} SSTP servers")
+print("Wrote {} unique SSTP endpoints".format(len(payload["servers"])))
