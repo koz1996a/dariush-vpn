@@ -18,7 +18,10 @@ import java.util.concurrent.TimeUnit
 
 internal object FreeServerPicker {
     private const val FAV = "DARIUSH_SSTP_FAVORITES"
-    private fun isPublicHost(host: String) = host.contains("public", ignoreCase = true)
+    // Accept valid relay names under the exact opengw.net suffix; vpnNNN hosts are valid too.
+    private fun isPublicHost(host: String): Boolean =
+        Regex("""(?i)^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*\.opengw\.net$""")
+            .matches(host.trim().trimEnd('.'))
     private val SNI_HOSTS = listOf(
         "hcaptcha.com",
         "www.sciencedirect.com",
