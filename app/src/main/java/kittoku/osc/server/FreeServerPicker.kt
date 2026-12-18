@@ -106,7 +106,7 @@ internal object FreeServerPicker {
             .setItems(arrayOf("انتخاب از فهرست آزمایش‌شده","انتخاب بهترین بر اساس تست واقعی قبلی","علاقه‌مندی‌ها","تست چندگانه SNI")) { _,n ->
                 when(n) {
                     0 -> listDialog(a,p,list,done)
-                    1 -> apply(a,p,list.first(),done)
+                    1 -> apply(a,p,list.first(),list,done)
                     2 -> showFavorites(a,p,done)
                     3 -> runSniTests(a,p,list,done)
                 }
@@ -120,7 +120,7 @@ internal object FreeServerPicker {
         var chosen=0
         AlertDialog.Builder(a).setTitle("انتخاب سرور (${list.size})")
             .setSingleChoiceItems(labels,0) { _,which -> chosen=which }
-            .setPositiveButton("انتخاب و فعال‌سازی") { _,_ -> apply(a,p,list[chosen],done) }
+            .setPositiveButton("انتخاب و فعال‌سازی") { _,_ -> apply(a,p,list[chosen],list.drop(chosen) + list.take(chosen),done) }
             .setNeutralButton("★ ذخیره/حذف علاقه‌مندی") { _,_ ->
                 val key=list[chosen].key
                 val next=saved.toMutableSet()
@@ -219,15 +219,18 @@ internal object FreeServerPicker {
         Toast.makeText(a,"اطلاعات سرور و SNI ذخیره شد: ${result.server.host} | ${result.sni}",Toast.LENGTH_LONG).show()
     }
 
-    private fun apply(a:Activity,p:SharedPreferences,s:Server,done:()->Unit) {
+    private fun apply(a:Activity,p:SharedPreferences,s:Server,failover:List<Server> = listOf(s),done:()->Unit) {
         p.edit().putString("HOME_HOSTNAME",s.host).putString("SSL_PORT",s.port.toString())
             .putString("HOME_USERNAME","vpn").putString("HOME_PASSWORD","vpn")
             // A plain server selection must not inherit a previous server hostname as custom SNI.
             .putBoolean("SSL_DO_USE_CUSTOM_SNI",false).putString("SSL_CUSTOM_SNI","")
             .putBoolean("RECONNECTION_ENABLED",true).putString("RECONNECTION_COUNT","5")
-            .putString("RECONNECTION_INTERVAL","10").apply()
+            .putString("RECONNECTION_INTERVAL","10")
+            .putString("DARIUSH_FAILOVER_SERVERS", org.json.JSONArray(failover.distinctBy { it.key }.map { it.key }).toString())
+            .putInt("DARIUSH_FAILOVER_INDEX", 0)
+            .commit()
         done()
-        Toast.makeText(a,"سرور ${s.host} انتخاب شد؛ تلاش مجدد خودکار فعال است.",Toast.LENGTH_LONG).show()
+        Toast.makeText(a,"سرور ${s.host} انتخاب شد؛ در صورت Timeout سرور بعدی امتحان می‌شود.",Toast.LENGTH_LONG).show()
     }
 
     private fun probe(input:List<Server>,prefs:SharedPreferences):List<Server> {
