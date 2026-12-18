@@ -70,10 +70,10 @@ replacement = anchor + """            R.id.free_servers -> {
 """
 if "R.id.free_servers ->" not in text:
     text = text.replace(anchor, replacement, 1)
-speed_anchor = "            R.id.free_servers -> {\n                FreeServerPicker.show(this, prefs) { updatePreferenceView() }\n            }\n"
 if "R.id.test_vpn_speed ->" not in text:
-    assert speed_anchor in text, "Free server menu action anchor not found"
-    text = text.replace(speed_anchor, speed_anchor + "            R.id.test_vpn_speed -> VpnSpeedTester.run(this)\n", 1)
+    free_start = text.index("            R.id.free_servers -> {")
+    free_end = text.index("\\n            }", free_start) + len("\\n            }")
+    text = text[:free_end] + "\\n            R.id.test_vpn_speed -> VpnSpeedTester.run(this)" + text[free_end:]
 # Capture the next fatal exception and show it on the next app launch.
 activity_anchor = "        super.onCreate(savedInstanceState)\n"
 assert activity_anchor in text, "MainActivity onCreate anchor not found"
