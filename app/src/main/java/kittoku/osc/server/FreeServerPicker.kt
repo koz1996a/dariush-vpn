@@ -252,7 +252,10 @@ internal object FreeServerPicker {
                             secure.startHandshake()
                         }
                     }
-                    val measured=prefs.getFloat("DARIUSH_SPEED_${s.host}_${s.port}",-1f).takeIf { it > 0f }
+                    val scoreKey="DARIUSH_SPEED_${s.host}_${s.port}"
+                    val timeKey="DARIUSH_SPEED_TIME_${s.host}_${s.port}"
+                    val age=System.currentTimeMillis()-prefs.getLong(timeKey,0L)
+                    val measured=prefs.getFloat(scoreKey,-1f).takeIf { it > 0f && age in 0..86_400_000L }
                     s.copy(ping=TimeUnit.NANOSECONDS.toMillis(System.nanoTime()-start).toInt().coerceAtLeast(1),measuredMbps=measured)
                 } catch(_:Exception) { null }
             }}.mapNotNull { runCatching{it.get(7,TimeUnit.SECONDS)}.getOrNull() }
