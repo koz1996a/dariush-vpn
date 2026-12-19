@@ -12,197 +12,165 @@
       "kind": "collector-mirror"
     }
   ],
-  "updated_utc": "2026-12-18T19:04:29.465317+00:00",
+  "updated_utc": "2026-12-19T01:17:13.501199+00:00",
   "servers": [
     {
-      "host": "public-vpn-229.opengw.net",
+      "host": "public-vpn-152.opengw.net",
       "port": 443,
       "country": "Japan",
       "sources": [
         "vpngate"
       ],
-      "throughputMbps": 176.42,
-      "sessions": 123,
-      "sourcePingMs": 21
-    },
-    {
-      "host": "public-vpn-0.opengw.net",
-      "port": 443,
-      "country": "Japan",
-      "sources": [
-        "vpngate"
-      ],
-      "throughputMbps": 471.57,
-      "sessions": 100,
-      "sourcePingMs": 9
-    },
-    {
-      "host": "public-vpn-156.opengw.net",
-      "port": 443,
-      "country": "Japan",
-      "sources": [
-        "vpngate"
-      ],
-      "throughputMbps": 261.27,
-      "sessions": 96,
-      "sourcePingMs": 15
-    },
-    {
-      "host": "public-vpn-88.opengw.net",
-      "port": 443,
-      "country": "Japan",
-      "sources": [
-        "vpngate"
-      ],
-      "throughputMbps": 190.85,
-      "sessions": 88,
-      "sourcePingMs": 14
-    },
-    {
-      "host": "public-vpn-66.opengw.net",
-      "port": 443,
-      "country": "Japan",
-      "sources": [
-        "vpngate",
-        "f0rc3run-mirror"
-      ],
-      "throughputMbps": 289.05,
-      "sessions": 178,
-      "sourcePingMs": 15
-    },
-    {
-      "host": "public-vpn-155.opengw.net",
-      "port": 443,
-      "country": "Japan",
-      "sources": [
-        "vpngate"
-      ],
-      "throughputMbps": 186.12,
-      "sessions": 68,
-      "sourcePingMs": 17
-    },
-    {
-      "host": "public-vpn-241.opengw.net",
-      "port": 443,
-      "country": "Japan",
-      "sources": [
-        "vpngate"
-      ],
-      "throughputMbps": 371.86,
-      "sessions": 94,
-      "sourcePingMs": 19
-    },
-    {
-      "host": "public-vpn-201.opengw.net",
-      "port": 443,
-      "country": "Japan",
-      "sources": [
-        "vpngate",
-        "f0rc3run-mirror"
-      ],
-      "throughputMbps": 194.57,
-      "sessions": 125,
-      "sourcePingMs": 14
-    },
-    {
-      "host": "public-vpn-194.opengw.net",
-      "port": 443,
-      "country": "Japan",
-      "sources": [
-        "vpngate"
-      ],
-      "throughputMbps": 370.31,
-      "sessions": 110,
+      "throughputMbps": 286.07,
+      "sessions": 128,
       "sourcePingMs": 8
     },
     {
-      "host": "public-vpn-242.opengw.net",
+      "host": "public-vpn-150.opengw.net",
       "port": 443,
       "country": "Japan",
       "sources": [
         "vpngate"
       ],
-      "throughputMbps": 211.35,
-      "sessions": 114,
-      "sourcePingMs": 11
+      "throughputMbps": 307.62,
+      "sessions": 58,
+      "sourcePingMs": 9
     },
     {
-      "host": "public-vpn-189.opengw.net",
+      "host": "public-vpn-75.opengw.net",
+      "port": 443,
+      "country": "Japan",
+      "sources": [
+        "vpngate"
+      ],
+      "throughputMbps": 361.77,
+      "sessions": 70,
+      "sourcePingMs": 22
+    },
+    {
+      "host": "public-vpn-261.opengw.net",
+      "port": 443,
+      "country": "Japan",
+      "sources": [
+        "vpngate"
+      ],
+      "throughputMbps": 290.85,
+      "sessions": 76,
+      "sourcePingMs": 9
+    },
+    {
+      "host": "public-vpn-100.opengw.net",
+      "port": 443,
+      "country": "Japan",
+      "sources": [
+        "vpngate"
+      ],
+      "throughputMbps": 352.44,
+      "sessions": 144,
+      "sourcePingMs": 14
+    },
+    {
+      "host": "public-vpn-236.opengw.net",
       "port": 443,
       "country": "Japan",
       "sources": [
         "vpngate",
         "f0rc3run-mirror"
       ],
-      "throughputMbps": 592.55,
-      "sessions": 147,
-      "sourcePingMs": 17
+      "throughputMbps": 405.55,
+      "sessions": 63,
+      "sourcePingMs": 23
     },
     {
-      "host": "public-vpn-111.opengw.net",
+      "host": "public-vpn-67.opengw.net",
       "port": 443,
       "country": "Japan",
       "sources": [
-        "vpngate"
+        "vpngate",
+        "f0rc3run-mirror"
       ],
-      "throughputMbps": 135.71,
-      "sessions": 41,
-      "sourcePingMs": 25
-    },
-    {
-      "host": "public-vpn-217.opengw.net",
-      "port": 443,
-      "country": "Japan",
-      "sources": [
-        "vpngate"
-      ],
-      "throughputMbps": 170.33,
-      "sessions": 120,
-      "sourcePingMs": 18
-    },
-    {
-      "host": "public-vpn-45.opengw.net",
-      "port": 443,
-      "country": "Japan",
-      "sources": [
-        "vpngate"
-      ],
-      "throughputMbps": 120.84,
-      "sessions": 114,
-      "sourcePingMs": 9
-    },
-    {
-      "host": "vpn132949429.opengw.net",
-      "port": 1350,
-      "country": "United States",
-      "sources": [
-        "vpngate"
-      ],
-      "throughputMbps": 176.46,
-      "sessions": 33,
+      "throughputMbps": 489.49,
+      "sessions": 67,
       "sourcePingMs": 10
     },
     {
-      "host": "public-vpn-135.opengw.net",
+      "host": "public-vpn-78.opengw.net",
+      "port": 443,
+      "country": "Japan",
+      "sources": [
+        "vpngate",
+        "f0rc3run-mirror"
+      ],
+      "throughputMbps": 590.11,
+      "sessions": 127,
+      "sourcePingMs": 27
+    },
+    {
+      "host": "vpn475680815.opengw.net",
+      "port": 1376,
+      "country": "Japan",
+      "sources": [
+        "vpngate"
+      ],
+      "throughputMbps": 308.31,
+      "sessions": 86,
+      "sourcePingMs": 14
+    },
+    {
+      "host": "vpn647204175.opengw.net",
+      "port": 1667,
+      "country": "Japan",
+      "sources": [
+        "vpngate"
+      ],
+      "throughputMbps": 240.69,
+      "sessions": 83,
+      "sourcePingMs": 14
+    },
+    {
+      "host": "vpn480912598.opengw.net",
+      "port": 1613,
+      "country": "Japan",
+      "sources": [
+        "vpngate"
+      ],
+      "throughputMbps": 685.75,
+      "sessions": 71,
+      "sourcePingMs": 4
+    },
+    {
+      "host": "public-vpn-94.opengw.net",
       "port": 443,
       "country": "Japan",
       "sources": [
         "vpngate"
       ],
-      "throughputMbps": 160.08,
-      "sessions": 99,
-      "sourcePingMs": 11
+      "throughputMbps": 399.57,
+      "sessions": 66,
+      "sourcePingMs": 24
     },
     {
-      "host": "vpn750532477.opengw.net",
-      "port": 1254,
-      "country": "United States",
+      "host": "vpn757848378.opengw.net",
+      "port": 1362,
+      "country": "Japan",
       "sources": [
         "vpngate"
       ],
-      "throughputMbps": 86.32,
-      "sessions": 56,
-      "sourcePingMs": 44
+      "throughputMbps": 948.43,
+      "sessions": 90,
+      "sourcePingMs": 3
+    },
+    {
+      "host": "public-vpn-139.opengw.net",
+      "port": 443,
+      "country": "Japan",
+      "sources": [
+        "vpngate",
+        "f0rc3run-mirror"
+      ],
+      "throughputMbps": 282.71,
+      "sessions": 66,
+      "sourcePingMs": 20
     },
     {
       "host": "laud.opengw.net",
@@ -211,65 +179,53 @@
       "sources": [
         "vpngate"
       ],
-      "throughputMbps": 156.22,
-      "sessions": 104,
-      "sourcePingMs": 15
+      "throughputMbps": 400.5,
+      "sessions": 114,
+      "sourcePingMs": 14
     },
     {
-      "host": "vpn259839631.opengw.net",
-      "port": 1624,
+      "host": "vpn965634273.opengw.net",
+      "port": 1702,
       "country": "Japan",
       "sources": [
         "vpngate"
       ],
-      "throughputMbps": 925.68,
-      "sessions": 102,
+      "throughputMbps": 668.55,
+      "sessions": 52,
       "sourcePingMs": 4
     },
     {
-      "host": "public-vpn-109.opengw.net",
-      "port": 443,
-      "country": "Japan",
-      "sources": [
-        "vpngate",
-        "f0rc3run-mirror"
-      ],
-      "throughputMbps": 216.87,
-      "sessions": 65,
-      "sourcePingMs": 13
-    },
-    {
-      "host": "vpn802629635.opengw.net",
-      "port": 1878,
+      "host": "vpn141353891.opengw.net",
+      "port": 1632,
       "country": "Korea Republic of",
       "sources": [
         "vpngate"
       ],
-      "throughputMbps": 97.89,
-      "sessions": 83,
-      "sourcePingMs": 45
+      "throughputMbps": 385.24,
+      "sessions": 71,
+      "sourcePingMs": 28
     },
     {
-      "host": "vpn764493214.opengw.net",
-      "port": 1597,
-      "country": "Japan",
-      "sources": [
-        "vpngate"
-      ],
-      "throughputMbps": 513.6,
-      "sessions": 84,
-      "sourcePingMs": 21
-    },
-    {
-      "host": "vpn348580824.opengw.net",
+      "host": "vpn107768805.opengw.net",
       "port": 995,
       "country": "Korea Republic of",
       "sources": [
         "vpngate"
       ],
-      "throughputMbps": 52.55,
-      "sessions": 98,
-      "sourcePingMs": 33
+      "throughputMbps": 71.79,
+      "sessions": 34,
+      "sourcePingMs": 31
+    },
+    {
+      "host": "public-vpn-156.opengw.net",
+      "port": 443,
+      "country": "Japan",
+      "sources": [
+        "vpngate"
+      ],
+      "throughputMbps": 436.61,
+      "sessions": 72,
+      "sourcePingMs": 14
     },
     {
       "host": "opengw.opengw.net",
@@ -279,86 +235,131 @@
         "vpngate",
         "f0rc3run-mirror"
       ],
-      "throughputMbps": 559.47,
-      "sessions": 201,
-      "sourcePingMs": 3
-    },
-    {
-      "host": "public-vpn-40.opengw.net",
-      "port": 443,
-      "country": "Japan",
-      "sources": [
-        "vpngate"
-      ],
-      "throughputMbps": 210.89,
-      "sessions": 123,
-      "sourcePingMs": 26
-    },
-    {
-      "host": "vpn547262745.opengw.net",
-      "port": 995,
-      "country": "Korea Republic of",
-      "sources": [
-        "vpngate"
-      ],
-      "throughputMbps": 309.81,
-      "sessions": 35,
-      "sourcePingMs": 28
-    },
-    {
-      "host": "vpn365690426.opengw.net",
-      "port": 1729,
-      "country": "Japan",
-      "sources": [
-        "vpngate"
-      ],
-      "throughputMbps": 202.25,
-      "sessions": 56,
+      "throughputMbps": 347.96,
+      "sessions": 169,
       "sourcePingMs": 5
     },
     {
-      "host": "public-vpn-55.opengw.net",
+      "host": "vpn466239180.opengw.net",
+      "port": 1922,
+      "country": "Korea Republic of",
+      "sources": [
+        "vpngate"
+      ],
+      "throughputMbps": 79.33,
+      "sessions": 68,
+      "sourcePingMs": 34
+    },
+    {
+      "host": "vpn736525607.opengw.net",
+      "port": 995,
+      "country": "Korea Republic of",
+      "sources": [
+        "vpngate"
+      ],
+      "throughputMbps": 81.18,
+      "sessions": 36,
+      "sourcePingMs": 41
+    },
+    {
+      "host": "vpn611780108.opengw.net",
+      "port": 1992,
+      "country": "Korea Republic of",
+      "sources": [
+        "vpngate"
+      ],
+      "throughputMbps": 38.65,
+      "sessions": 62,
+      "sourcePingMs": 33
+    },
+    {
+      "host": "vpn466281884.opengw.net",
+      "port": 1900,
+      "country": "Korea Republic of",
+      "sources": [
+        "vpngate"
+      ],
+      "throughputMbps": 374.52,
+      "sessions": 0,
+      "sourcePingMs": 49
+    },
+    {
+      "host": "public-vpn-151.opengw.net",
       "port": 443,
       "country": "Japan",
       "sources": [
-        "vpngate"
+        "vpngate",
+        "f0rc3run-mirror"
       ],
-      "throughputMbps": 228.11,
-      "sessions": 123,
-      "sourcePingMs": 14
+      "throughputMbps": 509.5,
+      "sessions": 52,
+      "sourcePingMs": 8
     },
     {
-      "host": "vpn683539447.opengw.net",
-      "port": 1549,
+      "host": "public-vpn-84.opengw.net",
+      "port": 443,
       "country": "Japan",
       "sources": [
-        "vpngate"
+        "vpngate",
+        "f0rc3run-mirror"
       ],
-      "throughputMbps": 97.35,
-      "sessions": 77,
-      "sourcePingMs": 17
+      "throughputMbps": 322.22,
+      "sessions": 72,
+      "sourcePingMs": 9
     },
     {
-      "host": "vpn948810789.opengw.net",
+      "host": "vpn110532732.opengw.net",
       "port": 995,
       "country": "Korea Republic of",
       "sources": [
         "vpngate"
       ],
-      "throughputMbps": 208.19,
-      "sessions": 44,
+      "throughputMbps": 351.43,
+      "sessions": 65,
+      "sourcePingMs": 26
+    },
+    {
+      "host": "vpn429463850.opengw.net",
+      "port": 1437,
+      "country": "United States",
+      "sources": [
+        "vpngate"
+      ],
+      "throughputMbps": 212.69,
+      "sessions": 0
+    },
+    {
+      "host": "vpn473637404.opengw.net",
+      "port": 995,
+      "country": "Korea Republic of",
+      "sources": [
+        "vpngate"
+      ],
+      "throughputMbps": 88.99,
+      "sessions": 62,
       "sourcePingMs": 30
     },
     {
-      "host": "vpn881958410.opengw.net",
-      "port": 995,
+      "host": "vpn612090265.opengw.net",
+      "port": 1917,
       "country": "Korea Republic of",
       "sources": [
         "vpngate"
       ],
-      "throughputMbps": 268.69,
-      "sessions": 25,
-      "sourcePingMs": 33
+      "throughputMbps": 369.42,
+      "sessions": 57,
+      "sourcePingMs": 28
+    },
+    {
+      "host": "vpn323345378.opengw.net",
+      "port": 1540,
+      "country": "Russian Federation",
+      "sources": [
+        "vpngate"
+      ],
+      "throughputMbps": 134.5,
+      "sessions": 2,
+      "sourcePingMs": 40
     },
     {
       "host": "vpn713264157.opengw.net",
@@ -368,373 +369,404 @@
         "vpngate",
         "f0rc3run-mirror"
       ],
-      "throughputMbps": 382.36,
-      "sessions": 134,
+      "throughputMbps": 313.34,
+      "sessions": 133,
       "sourcePingMs": 4
     },
     {
-      "host": "vpn492098027.opengw.net",
-      "port": 1439,
-      "country": "Japan",
-      "sources": [
-        "vpngate"
-      ],
-      "throughputMbps": 554.28,
-      "sessions": 60,
-      "sourcePingMs": 3
-    },
-    {
-      "host": "vpn754181090.opengw.net",
-      "port": 995,
+      "host": "vpn652408428.opengw.net",
+      "port": 1267,
       "country": "Korea Republic of",
       "sources": [
         "vpngate"
       ],
-      "throughputMbps": 430.59,
-      "sessions": 36,
-      "sourcePingMs": 39
-    },
-    {
-      "host": "vpn267531295.opengw.net",
-      "port": 995,
-      "country": "Korea Republic of",
-      "sources": [
-        "vpngate"
-      ],
-      "throughputMbps": 418.94,
-      "sessions": 38,
-      "sourcePingMs": 31
-    },
-    {
-      "host": "vpn557636594.opengw.net",
-      "port": 1840,
-      "country": "Japan",
-      "sources": [
-        "vpngate"
-      ],
-      "throughputMbps": 73.72,
-      "sessions": 77,
-      "sourcePingMs": 6
-    },
-    {
-      "host": "vpn759816124.opengw.net",
-      "port": 1324,
-      "country": "Japan",
-      "sources": [
-        "vpngate"
-      ],
-      "throughputMbps": 827.32,
-      "sessions": 41,
-      "sourcePingMs": 3
-    },
-    {
-      "host": "vpn331774848.opengw.net",
-      "port": 1242,
-      "country": "Russian Federation",
-      "sources": [
-        "vpngate"
-      ],
-      "throughputMbps": 203.67,
-      "sessions": 0,
-      "sourcePingMs": 13
-    },
-    {
-      "host": "vpn934318830.opengw.net",
-      "port": 995,
-      "country": "Japan",
-      "sources": [
-        "vpngate",
-        "f0rc3run-mirror"
-      ],
-      "throughputMbps": 228.29,
-      "sessions": 78,
-      "sourcePingMs": 6
-    },
-    {
-      "host": "vpn360937973.opengw.net",
-      "port": 1783,
-      "country": "Japan",
-      "sources": [
-        "vpngate"
-      ],
-      "throughputMbps": 2171.83,
-      "sessions": 79,
-      "sourcePingMs": 7
-    },
-    {
-      "host": "vpn526900542.opengw.net",
-      "port": 1453,
-      "country": "Korea Republic of",
-      "sources": [
-        "vpngate"
-      ],
-      "throughputMbps": 34.1,
-      "sessions": 9,
-      "sourcePingMs": 27
-    },
-    {
-      "host": "vpn128907850.opengw.net",
-      "port": 1958,
-      "country": "Japan",
-      "sources": [
-        "vpngate"
-      ],
-      "throughputMbps": 910.06,
-      "sessions": 67,
-      "sourcePingMs": 4
-    },
-    {
-      "host": "vpn908806664.opengw.net",
-      "port": 1752,
-      "country": "Russian Federation",
-      "sources": [
-        "vpngate"
-      ],
-      "throughputMbps": 129.42,
-      "sessions": 0,
+      "throughputMbps": 224.36,
+      "sessions": 74,
       "sourcePingMs": 32
     },
     {
-      "host": "vpn181541485.opengw.net",
-      "port": 1953,
+      "host": "vpn137812529.opengw.net",
+      "port": 1240,
       "country": "Japan",
       "sources": [
         "vpngate"
       ],
-      "throughputMbps": 524.88,
-      "sessions": 35,
+      "throughputMbps": 757.26,
+      "sessions": 13
+    },
+    {
+      "host": "vpn990821169.opengw.net",
+      "port": 995,
+      "country": "Korea Republic of",
+      "sources": [
+        "vpngate"
+      ],
+      "throughputMbps": 407.94,
+      "sessions": 70,
+      "sourcePingMs": 30
+    },
+    {
+      "host": "vpn607845372.opengw.net",
+      "port": 995,
+      "country": "Korea Republic of",
+      "sources": [
+        "vpngate"
+      ],
+      "throughputMbps": 768.09,
+      "sessions": 64,
+      "sourcePingMs": 34
+    },
+    {
+      "host": "vpn923626948.opengw.net",
+      "port": 1451,
+      "country": "Japan",
+      "sources": [
+        "vpngate"
+      ],
+      "throughputMbps": 503.55,
+      "sessions": 54,
       "sourcePingMs": 3
     },
     {
-      "host": "vpn572545016.opengw.net",
-      "port": 1447,
+      "host": "vpn882137641.opengw.net",
+      "port": 1648,
       "country": "Japan",
       "sources": [
         "vpngate"
       ],
-      "throughputMbps": 58.86,
-      "sessions": 6,
-      "sourcePingMs": 8
+      "throughputMbps": 479.32,
+      "sessions": 69,
+      "sourcePingMs": 14
     },
     {
-      "host": "vpn379611862.opengw.net",
-      "port": 1357,
-      "country": "Japan",
-      "sources": [
-        "vpngate"
-      ],
-      "throughputMbps": 413.47,
-      "sessions": 18,
-      "sourcePingMs": 3
-    },
-    {
-      "host": "vpn311053857.opengw.net",
-      "port": 1502,
+      "host": "vpn863806502.opengw.net",
+      "port": 1329,
       "country": "United States",
       "sources": [
         "vpngate"
       ],
-      "throughputMbps": 29.34,
-      "sessions": 0,
-      "sourcePingMs": 57
-    },
-    {
-      "host": "vpn454701555.opengw.net",
-      "port": 1990,
-      "country": "Japan",
-      "sources": [
-        "vpngate"
-      ],
-      "throughputMbps": 706.64,
-      "sessions": 68,
-      "sourcePingMs": 5
-    },
-    {
-      "host": "vpn164332738.opengw.net",
-      "port": 1325,
-      "country": "Japan",
-      "sources": [
-        "vpngate"
-      ],
-      "throughputMbps": 416.19,
-      "sessions": 54,
-      "sourcePingMs": 5
-    },
-    {
-      "host": "vpn896340358.opengw.net",
-      "port": 1468,
-      "country": "Korea Republic of",
-      "sources": [
-        "vpngate"
-      ],
-      "throughputMbps": 91.97,
-      "sessions": 25,
-      "sourcePingMs": 37
-    },
-    {
-      "host": "vpn460276134.opengw.net",
-      "port": 1234,
-      "country": "Japan",
-      "sources": [
-        "vpngate"
-      ],
-      "throughputMbps": 88.22,
-      "sessions": 11,
-      "sourcePingMs": 19
-    },
-    {
-      "host": "vpn712705892.opengw.net",
-      "port": 1813,
-      "country": "Japan",
-      "sources": [
-        "vpngate"
-      ],
-      "throughputMbps": 54.41,
-      "sessions": 4,
-      "sourcePingMs": 12
-    },
-    {
-      "host": "vpn287509882.opengw.net",
-      "port": 1258,
-      "country": "Japan",
-      "sources": [
-        "vpngate"
-      ],
-      "throughputMbps": 882.58,
-      "sessions": 10,
+      "throughputMbps": 427.43,
+      "sessions": 147,
       "sourcePingMs": 2
     },
     {
-      "host": "vpn331018207.opengw.net",
-      "port": 1352,
+      "host": "vpn223004427.opengw.net",
+      "port": 1424,
       "country": "Japan",
       "sources": [
         "vpngate"
       ],
-      "throughputMbps": 568.38,
-      "sessions": 9,
+      "throughputMbps": 375.84,
+      "sessions": 5,
       "sourcePingMs": 4
     },
     {
-      "host": "vpn940788711.opengw.net",
-      "port": 1232,
-      "country": "Korea Republic of",
-      "sources": [
-        "vpngate"
-      ],
-      "throughputMbps": 218.27,
-      "sessions": 0,
-      "sourcePingMs": 23
-    },
-    {
-      "host": "vpn977456594.opengw.net",
+      "host": "vpn275944590.opengw.net",
       "port": 995,
       "country": "Korea Republic of",
       "sources": [
         "vpngate"
       ],
-      "throughputMbps": 443.19,
-      "sessions": 46,
-      "sourcePingMs": 30
+      "throughputMbps": 95.59,
+      "sessions": 41,
+      "sourcePingMs": 29
     },
     {
-      "host": "vpn702320781.opengw.net",
+      "host": "vpn827763319.opengw.net",
+      "port": 1761,
+      "country": "Japan",
+      "sources": [
+        "vpngate"
+      ],
+      "throughputMbps": 357.13,
+      "sessions": 66,
+      "sourcePingMs": 7
+    },
+    {
+      "host": "vpn381887891.opengw.net",
+      "port": 1368,
+      "country": "Japan",
+      "sources": [
+        "vpngate"
+      ],
+      "throughputMbps": 913.86,
+      "sessions": 89,
+      "sourcePingMs": 2
+    },
+    {
+      "host": "vpn576272342.opengw.net",
+      "port": 1414,
+      "country": "Korea Republic of",
+      "sources": [
+        "vpngate"
+      ],
+      "throughputMbps": 88.24,
+      "sessions": 29,
+      "sourcePingMs": 29
+    },
+    {
+      "host": "vpn756339455.opengw.net",
+      "port": 1341,
+      "country": "Korea Republic of",
+      "sources": [
+        "vpngate"
+      ],
+      "throughputMbps": 95.52,
+      "sessions": 22,
+      "sourcePingMs": 38
+    },
+    {
+      "host": "vpn640956667.opengw.net",
       "port": 995,
       "country": "Korea Republic of",
       "sources": [
         "vpngate"
       ],
-      "throughputMbps": 160.04,
-      "sessions": 49,
-      "sourcePingMs": 31
-    },
-    {
-      "host": "vpn179026900.opengw.net",
-      "port": 995,
-      "country": "Korea Republic of",
-      "sources": [
-        "vpngate"
-      ],
-      "throughputMbps": 681.52,
-      "sessions": 32,
-      "sourcePingMs": 31
-    },
-    {
-      "host": "vpn415401466.opengw.net",
-      "port": 1386,
-      "country": "Korea Republic of",
-      "sources": [
-        "vpngate"
-      ],
-      "throughputMbps": 95.56,
-      "sessions": 11,
-      "sourcePingMs": 36
-    },
-    {
-      "host": "vpn961710861.opengw.net",
-      "port": 1478,
-      "country": "Korea Republic of",
-      "sources": [
-        "vpngate"
-      ],
-      "throughputMbps": 67.16,
-      "sessions": 13,
-      "sourcePingMs": 33
-    },
-    {
-      "host": "vpn186778836.opengw.net",
-      "port": 1702,
-      "country": "Korea Republic of",
-      "sources": [
-        "vpngate"
-      ],
-      "throughputMbps": 28.99,
-      "sessions": 10,
-      "sourcePingMs": 31
-    },
-    {
-      "host": "vpn464782860.opengw.net",
-      "port": 1833,
-      "country": "Russian Federation",
-      "sources": [
-        "vpngate"
-      ],
-      "throughputMbps": 82.02,
-      "sessions": 1,
-      "sourcePingMs": 47
-    },
-    {
-      "host": "vpn821724637.opengw.net",
-      "port": 1862,
-      "country": "Korea Republic of",
-      "sources": [
-        "vpngate"
-      ],
-      "throughputMbps": 49.98,
+      "throughputMbps": 455.57,
       "sessions": 3,
-      "sourcePingMs": 49
+      "sourcePingMs": 34
     },
     {
-      "host": "vpn668871975.opengw.net",
-      "port": 1558,
-      "country": "Russian Federation",
+      "host": "vpn532160734.opengw.net",
+      "port": 1327,
+      "country": "Japan",
       "sources": [
         "vpngate"
       ],
-      "throughputMbps": 132.7,
-      "sessions": 20,
-      "sourcePingMs": 63
+      "throughputMbps": 84.03,
+      "sessions": 46,
+      "sourcePingMs": 7
     },
     {
-      "host": "vpn230243676.opengw.net",
+      "host": "vpn709505933.opengw.net",
+      "port": 995,
+      "country": "Korea Republic of",
+      "sources": [
+        "vpngate"
+      ],
+      "throughputMbps": 398.05,
+      "sessions": 4,
+      "sourcePingMs": 31
+    },
+    {
+      "host": "vpn754747851.opengw.net",
+      "port": 1668,
+      "country": "Japan",
+      "sources": [
+        "vpngate"
+      ],
+      "throughputMbps": 941.81,
+      "sessions": 69,
+      "sourcePingMs": 2
+    },
+    {
+      "host": "vpn313191347.opengw.net",
+      "port": 1262,
+      "country": "Japan",
+      "sources": [
+        "vpngate"
+      ],
+      "throughputMbps": 87.57,
+      "sessions": 10,
+      "sourcePingMs": 6
+    },
+    {
+      "host": "vpn445189996.opengw.net",
       "port": 1785,
       "country": "Japan",
       "sources": [
         "vpngate"
       ],
-      "throughputMbps": 30.67,
-      "sessions": 8,
-      "sourcePingMs": 45
+      "throughputMbps": 114.17,
+      "sessions": 11,
+      "sourcePingMs": 14
+    },
+    {
+      "host": "vpn665972135.opengw.net",
+      "port": 995,
+      "country": "Korea Republic of",
+      "sources": [
+        "vpngate"
+      ],
+      "throughputMbps": 99.58,
+      "sessions": 69,
+      "sourcePingMs": 31
+    },
+    {
+      "host": "vpn490021382.opengw.net",
+      "port": 1871,
+      "country": "Japan",
+      "sources": [
+        "vpngate"
+      ],
+      "throughputMbps": 480.62,
+      "sessions": 7,
+      "sourcePingMs": 16
+    },
+    {
+      "host": "vpn717671506.opengw.net",
+      "port": 1870,
+      "country": "Japan",
+      "sources": [
+        "vpngate"
+      ],
+      "throughputMbps": 691.19,
+      "sessions": 52,
+      "sourcePingMs": 24
+    },
+    {
+      "host": "vpn987172410.opengw.net",
+      "port": 1415,
+      "country": "Japan",
+      "sources": [
+        "vpngate"
+      ],
+      "throughputMbps": 240.15,
+      "sessions": 29,
+      "sourcePingMs": 10
+    },
+    {
+      "host": "vpn923521013.opengw.net",
+      "port": 1735,
+      "country": "Japan",
+      "sources": [
+        "vpngate"
+      ],
+      "throughputMbps": 210.21,
+      "sessions": 25,
+      "sourcePingMs": 27
+    },
+    {
+      "host": "vpn754234555.opengw.net",
+      "port": 1288,
+      "country": "Korea Republic of",
+      "sources": [
+        "vpngate"
+      ],
+      "throughputMbps": 369.12,
+      "sessions": 39,
+      "sourcePingMs": 32
+    },
+    {
+      "host": "vpn741932819.opengw.net",
+      "port": 1239,
+      "country": "Korea Republic of",
+      "sources": [
+        "vpngate"
+      ],
+      "throughputMbps": 82.06,
+      "sessions": 32,
+      "sourcePingMs": 42
+    },
+    {
+      "host": "vpn499499703.opengw.net",
+      "port": 995,
+      "country": "Korea Republic of",
+      "sources": [
+        "vpngate"
+      ],
+      "throughputMbps": 120.65,
+      "sessions": 35,
+      "sourcePingMs": 29
+    },
+    {
+      "host": "vpn546440783.opengw.net",
+      "port": 995,
+      "country": "Korea Republic of",
+      "sources": [
+        "vpngate"
+      ],
+      "throughputMbps": 346.98,
+      "sessions": 2,
+      "sourcePingMs": 33
+    },
+    {
+      "host": "vpn671690762.opengw.net",
+      "port": 995,
+      "country": "Korea Republic of",
+      "sources": [
+        "vpngate"
+      ],
+      "throughputMbps": 434.41,
+      "sessions": 16,
+      "sourcePingMs": 32
+    },
+    {
+      "host": "vpn336480702.opengw.net",
+      "port": 995,
+      "country": "Korea Republic of",
+      "sources": [
+        "vpngate"
+      ],
+      "throughputMbps": 86.66,
+      "sessions": 33,
+      "sourcePingMs": 36
+    },
+    {
+      "host": "vpn916550492.opengw.net",
+      "port": 1964,
+      "country": "Korea Republic of",
+      "sources": [
+        "vpngate"
+      ],
+      "throughputMbps": 332.66,
+      "sessions": 11,
+      "sourcePingMs": 39
+    },
+    {
+      "host": "vpn145650529.opengw.net",
+      "port": 1394,
+      "country": "Korea Republic of",
+      "sources": [
+        "vpngate"
+      ],
+      "throughputMbps": 136.4,
+      "sessions": 26,
+      "sourcePingMs": 34
+    },
+    {
+      "host": "vpn597444519.opengw.net",
+      "port": 1786,
+      "country": "Korea Republic of",
+      "sources": [
+        "vpngate"
+      ],
+      "throughputMbps": 88.88,
+      "sessions": 18,
+      "sourcePingMs": 31
+    },
+    {
+      "host": "vpn176334704.opengw.net",
+      "port": 1926,
+      "country": "Korea Republic of",
+      "sources": [
+        "vpngate"
+      ],
+      "throughputMbps": 135.43,
+      "sessions": 22,
+      "sourcePingMs": 38
+    },
+    {
+      "host": "vpn297831905.opengw.net",
+      "port": 1532,
+      "country": "Korea Republic of",
+      "sources": [
+        "vpngate"
+      ],
+      "throughputMbps": 571.02,
+      "sessions": 12,
+      "sourcePingMs": 31
+    },
+    {
+      "host": "vpn964365012.opengw.net",
+      "port": 1758,
+      "country": "Russian Federation",
+      "sources": [
+        "vpngate"
+      ],
+      "throughputMbps": 78.02,
+      "sessions": 0,
+      "sourcePingMs": 124
     },
     {
       "host": "vpn538168028.opengw.net",
@@ -748,66 +780,57 @@
       "sourcePingMs": 15
     },
     {
-      "host": "vpn905893524.opengw.net",
-      "port": 1740,
+      "host": "vpn337729536.opengw.net",
+      "port": 1682,
       "country": "Russian Federation",
       "sources": [
         "vpngate"
       ],
-      "throughputMbps": 556.91,
-      "sessions": 5,
-      "sourcePingMs": 133
+      "throughputMbps": 77.52,
+      "sessions": 0,
+      "sourcePingMs": 55
     },
     {
-      "host": "vpn606410142.opengw.net",
-      "port": 1489,
+      "host": "vpn433956165.opengw.net",
+      "port": 1620,
       "country": "United States",
       "sources": [
         "vpngate"
       ],
-      "throughputMbps": 178.54,
+      "throughputMbps": 393.22,
+      "sessions": 99,
+      "sourcePingMs": 35
+    },
+    {
+      "host": "vpnfoad1371.opengw.net",
+      "port": 443,
+      "country": "United States",
+      "sources": [
+        "vpngate"
+      ],
+      "throughputMbps": 33.96,
+      "sessions": 22,
+      "sourcePingMs": 1
+    },
+    {
+      "host": "vpn412838930.opengw.net",
+      "port": 1229,
+      "country": "Russian Federation",
+      "sources": [
+        "vpngate"
+      ],
+      "throughputMbps": 201.33,
       "sessions": 0,
-      "sourcePingMs": 17
+      "sourcePingMs": 68
     },
     {
-      "host": "vpn862590402.opengw.net",
-      "port": 1684,
+      "host": "vpn778651854.opengw.net",
+      "port": 1528,
       "country": "Russian Federation",
       "sources": [
         "vpngate"
       ],
-      "throughputMbps": 61.88,
-      "sessions": 1,
-      "sourcePingMs": 116
-    },
-    {
-      "host": "vpn308956990.opengw.net",
-      "port": 1548,
-      "country": "Russian Federation",
-      "sources": [
-        "vpngate"
-      ],
-      "throughputMbps": 71.61,
-      "sessions": 0
-    },
-    {
-      "host": "vpn896692710.opengw.net",
-      "port": 1442,
-      "country": "Japan",
-      "sources": [
-        "vpngate"
-      ],
-      "throughputMbps": 75.13,
-      "sessions": 6
-    },
-    {
-      "host": "vpn616051974.opengw.net",
-      "port": 1288,
-      "country": "Russian Federation",
-      "sources": [
-        "vpngate"
-      ],
-      "throughputMbps": 138.45,
+      "throughputMbps": 47.79,
       "sessions": 0
     },
     {
@@ -817,74 +840,63 @@
       "sources": [
         "vpngate"
       ],
-      "throughputMbps": 179.09,
-      "sessions": 57,
-      "sourcePingMs": 7
-    },
-    {
-      "host": "vpn284945165.opengw.net",
-      "port": 1676,
-      "country": "Japan",
-      "sources": [
-        "vpngate"
-      ],
-      "throughputMbps": 171.8,
-      "sessions": 36,
-      "sourcePingMs": 7
-    },
-    {
-      "host": "vpn258242456.opengw.net",
-      "port": 1659,
-      "country": "Japan",
-      "sources": [
-        "vpngate"
-      ],
-      "throughputMbps": 76.59,
-      "sessions": 48,
-      "sourcePingMs": 12
-    },
-    {
-      "host": "vpn962496160.opengw.net",
-      "port": 443,
-      "country": "Croatia (LOCAL Name: Hrvatska)",
-      "sources": [
-        "vpngate"
-      ],
-      "throughputMbps": 213.83,
-      "sessions": 71,
-      "sourcePingMs": 1
-    },
-    {
-      "host": "vpn750706241.opengw.net",
-      "port": 1995,
-      "country": "Japan",
-      "sources": [
-        "vpngate"
-      ],
-      "throughputMbps": 305.32,
-      "sessions": 57,
+      "throughputMbps": 210.43,
+      "sessions": 64,
       "sourcePingMs": 8
     },
     {
-      "host": "vpn712305797.opengw.net",
-      "port": 1554,
+      "host": "vpn298600999.opengw.net",
+      "port": 1968,
       "country": "Japan",
       "sources": [
         "vpngate"
       ],
-      "throughputMbps": 101.29,
-      "sessions": 28,
-      "sourcePingMs": 22
+      "throughputMbps": 99.65,
+      "sessions": 43,
+      "sourcePingMs": 4
     },
     {
-      "host": "vpn118469396.opengw.net",
+      "host": "vpn393849744.opengw.net",
+      "port": 1903,
+      "country": "Japan",
+      "sources": [
+        "vpngate"
+      ],
+      "throughputMbps": 66.22,
+      "sessions": 50,
+      "sourcePingMs": 17
+    },
+    {
+      "host": "vpn562406530.opengw.net",
+      "port": 1879,
+      "country": "Japan",
+      "sources": [
+        "vpngate"
+      ],
+      "throughputMbps": 85.85,
+      "sessions": 36,
+      "sourcePingMs": 6
+    },
+    {
+      "host": "vpn397963893.opengw.net",
+      "port": 1220,
+      "country": "Japan",
+      "sources": [
+        "vpngate"
+      ],
+      "throughputMbps": 346.65,
+      "sessions": 31,
+      "sourcePingMs": 2
+    },
+    {
+      "host": "vpn265277249.opengw.net",
       "port": 443,
       "country": "Croatia (LOCAL Name: Hrvatska)",
       "sources": [
         "vpngate"
       ],
-      "throughputMbps": 219.97,
-      "sessions": 66,
+      "throughputMbps": 209.79,
+      "sessions": 58,
       "sourcePingMs": 1
     },
     {
@@ -944,23 +956,15 @@
       ]
     },
     {
+      "host": "public-vpn-109.opengw.net",
+      "port": 443,
+      "country": "Japan",
+      "sources": [
+        "f0rc3run-mirror"
+      ]
+    },
+    {
       "host": "public-vpn-120.opengw.net",
-      "port": 443,
-      "country": "Japan",
-      "sources": [
-        "f0rc3run-mirror"
-      ]
-    },
-    {
-      "host": "public-vpn-139.opengw.net",
-      "port": 443,
-      "country": "Japan",
-      "sources": [
-        "f0rc3run-mirror"
-      ]
-    },
-    {
-      "host": "public-vpn-151.opengw.net",
       "port": 443,
       "country": "Japan",
       "sources": [
@@ -984,6 +988,14 @@
       ]
     },
     {
+      "host": "public-vpn-189.opengw.net",
+      "port": 443,
+      "country": "Japan",
+      "sources": [
+        "f0rc3run-mirror"
+      ]
+    },
+    {
       "host": "public-vpn-198.opengw.net",
       "port": 443,
       "country": "Japan",
@@ -993,6 +1005,14 @@
     },
     {
       "host": "public-vpn-199.opengw.net",
+      "port": 443,
+      "country": "Japan",
+      "sources": [
+        "f0rc3run-mirror"
+      ]
+    },
+    {
+      "host": "public-vpn-201.opengw.net",
       "port": 443,
       "country": "Japan",
       "sources": [
@@ -1024,14 +1044,6 @@
       ]
     },
     {
-      "host": "public-vpn-236.opengw.net",
-      "port": 443,
-      "country": "Japan",
-      "sources": [
-        "f0rc3run-mirror"
-      ]
-    },
-    {
       "host": "public-vpn-251.opengw.net",
       "port": 443,
       "country": "Japan",
@@ -1048,23 +1060,7 @@
       ]
     },
     {
-      "host": "public-vpn-67.opengw.net",
-      "port": 443,
-      "country": "Japan",
-      "sources": [
-        "f0rc3run-mirror"
-      ]
-    },
-    {
-      "host": "public-vpn-78.opengw.net",
-      "port": 443,
-      "country": "Japan",
-      "sources": [
-        "f0rc3run-mirror"
-      ]
-    },
-    {
-      "host": "public-vpn-84.opengw.net",
+      "host": "public-vpn-66.opengw.net",
       "port": 443,
       "country": "Japan",
       "sources": [
@@ -1562,6 +1558,14 @@
     {
       "host": "vpn934318830.opengw.net",
       "port": 443,
+      "country": "Japan",
+      "sources": [
+        "f0rc3run-mirror"
+      ]
+    },
+    {
+      "host": "vpn934318830.opengw.net",
+      "port": 995,
       "country": "Japan",
       "sources": [
         "f0rc3run-mirror"
